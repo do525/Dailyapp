@@ -74,7 +74,6 @@ const account=(()=>{
             try{record=JSON.parse(await $('#accountFile').files[0].text())}
             catch{fout('Kies een geldige versleutelde Dagritme-back-up.')}
             value=(await opslag.load(record,password,true)).value
-            checkRecipes(value)
           }
           result=await opslag.create(name,password,value)
           if(takeOld){
@@ -175,9 +174,6 @@ const account=(()=>{
       setTimeout(()=>URL.revokeObjectURL(a.href),5000)
     }catch{alert('De back-up kon niet worden gemaakt. Houd de app open en probeer opnieuw.')}
   }
-  function checkRecipes(value){
-    if(value.recipes.some(blocked))fout('Import gestopt. Een recept bevat een term voor mosterd, noten, pinda’s of een risicoproduct.')
-  }
   async function restore(e){
     const input=e.target,file=input.files[0]
     if(!file||!user)return
@@ -199,8 +195,8 @@ const account=(()=>{
     }catch(err){alert(explain(err,'Ongeldige back-up. Controleer het bestand.'))}
   }
   function replace(value){
-    checkRecipes(value)
-    if(!confirm('Wil je alle huidige gegevens van dit account vervangen door deze back-up?'))return
+    value.allergies=combineAllergies(data.allergies,value.allergies)
+    if(!confirm('De back-up vervangt je gegevens. Je huidige allergiefilters blijven actief en die van de back-up worden toegevoegd. Doorgaan?'))return
     data=value;session=null
     persist().then(ok=>{if(ok)notify('Je back-up is teruggezet.')})
     go(0)

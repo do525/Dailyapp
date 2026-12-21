@@ -24,20 +24,22 @@ const poses=[
 ]
 function pose(i){
   const [x,y,h,k,a,b,c,d,e,f,g,j,l,m,n,o,p,q,r,s]=poses[i]
-  const front=[6,7,8,9,17,19,20,21,24,25,27,29,43].includes(i),floor=i>=10&&i<=14||[3,22,26,30,32,33,34,35,36,37,40,41,42].includes(i)
-  const head=extraHeads[i]||({3:[65,150],10:[235,114],11:[210,92],12:[80,150],13:[92,88],14:[65,150]})[i]||[x+(front?0:i===5?13:i===0?10:4),y-23]
+  const art=moves[i].art||{}
+  const front=art.front||[6,7,8,9,17,19,20,21,24,25,27,29,43].includes(i),floor=art.floor||i>=10&&i<=14||[3,22,26,30,32,33,34,35,36,37,40,41,42].includes(i)
+  const head=art.head||extraHeads[i]||({3:[65,150],10:[235,114],11:[210,92],12:[80,150],13:[92,88],14:[65,150]})[i]||[x+(front?0:i===5?13:i===0?10:4),y-23]
   const [X,Y]=head
   const skin=['#bb6846','#f2ae7b','#8f4e3b'][i%3],top=['#6c4ac1','#247768','#ee6939','#3363b1'][i%4],ink='#202844'
   const line=(color,w,...v)=>`<polyline points="${v.join(' ')}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
   const dot=(cx,cy,r,fill)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`
   const leg=(u,v,U,V,back)=>line(back?'#404766':ink,16,h+(front?(back?-7:7):0),k,u,v)+line(back?'#404766':ink,12,u,v,U,V)+
-    line('#fffefa',10,U,V,U+(front&&back?-10:11),V+(i===2?12:2))+line(ink,3,U-3,V+5,U+(front&&back?-13:14),V+(i===2?17:7))
+    line('#fffefa',10,U,V,U+(front&&back?-10:11),V+(i===2||art.toes?12:2))+line(ink,3,U-3,V+5,U+(front&&back?-13:14),V+(i===2||art.toes?17:7))
   const arm=(u,v,U,V,back)=>{
     let sx=x+(front?(back?-14:14):0)
     return line(skin,10,sx,y,u,v,U,V)+line(top,15,sx,y,(sx+u)/2,(y+v)/2)+dot(U,V,6,skin)
   }
-  const wall=i===2||i===5?line('#9194b7',5,226,23,226,171):i===4?line('#9194b7',5,98,16,98,171):''
-  const chair=i===0?line('#9c664f',8,78,75,78,168)+line('#9c664f',8,78,128,149,128,149,168):''
+  const wall=art.wall||i===2||i===5?line('#9194b7',5,226,23,226,171):i===4?line('#9194b7',5,98,16,98,171):''
+  const chair=art.chair?line('#a3745c',8,h-25,front?120:63,h-25,168)+line('#a3745c',8,h-25,120,h+35,120,h+35,168):
+    i===0?line('#9c664f',8,78,75,78,168)+line('#9c664f',8,78,128,149,128,149,168):''
   const props=({6:line('#fff',3,147,68,155,66,150,62)+line('#fff',3,173,68,165,66,170,62),
     7:'<path d="M75 41a22 22 0 1 0 20 8l-1 10m1-10 10 1 M236 41a22 22 0 1 0 20 8l-1 10m1-10 10 1" stroke="#6750ac" fill="none" stroke-width="3"/>',
     8:[121,199].map(t=>line('#53bbbf',11,t,63,t,78)+line('#163f63',6,t,58,t,60)+line('#d2f3ff',5,t-3,67,t+3,67)).join(''),
@@ -55,5 +57,5 @@ function pose(i){
     ${leg(a,b,c,d,false)}${line(ink,18,h,k,h,k+1)}${arm(e,f,g,j,false)}
     ${dot(X,Y-2,14,ink)}${i%2===0?dot(X-10,Y-12,7,ink):''}
     ${backView?'':`<g transform="rotate(${[3,12,14].includes(i)?-75:i===10||i===11?42:0} ${X} ${Y})">${dot(X+(front?0:4),Y+2,11,skin)}${dot(X+6,Y+1,1.3,ink)}${front?dot(X-5,Y+1,1.3,ink):dot(X-5,Y-5,7,ink)}</g>`}
-    ${props}${gear(i,[g,j],[r,s],line)}</svg>`
+    ${props}${gear(i,[g,j],[r,s],line)}${art.band?line('#dd4671',art.band.length===4?7:4,...art.band):''}</svg>`
 }

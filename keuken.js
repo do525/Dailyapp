@@ -1,10 +1,5 @@
 'use strict'
 const slots=['Ontbijt','Lunch','Avondeten','Snack']
-const notice=`<div class="notice"><b>Zonder mosterd, noten en pinda’s</b> · Controleer altijd de verpakking op ingrediënten en mogelijke sporen. Let op kruisbesmetting.</div>`
-function blocked(x){
-  const words=[x.name,x.items,x.steps].join(' ').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
-  return /mosterd|mustard|moutarde|senf|dijon|noten|noot|amandel|pinda|arachid|cashew|pistach|pecan|pekan|macadamia|hazel|walnut|peanut|almond|nutella|pesto|marsepein|pralin|mayon|remoulade|sate\b|satesaus|satay|kaju|hazelnut|brazil nut|mixed nuts|notenmix|nuss|nusse|groundnut|raapzaadeiwit|marzipan|\bnuts?\b/.test(words)
-}
 const groupOf=x=>x.group||standaard.find(r=>r.name===x.name)?.group||'Eigen'
 function foodPic(x){
   if(x.photo)return `<img class="food uploaded" alt="${esc(x.name)}" src="${esc(x.photo)}">`
@@ -18,18 +13,17 @@ function foodPic(x){
 }
 function kitchenPage(){
   const blockedCount=data.recipes.filter(blocked).length
-  return heading('Koken',add('Recept','editRecipe()'))+tabs(['Recepten','Weekmenu','Boodschappen ('+data.shop.filter(x=>!x.done).length+')'])+notice+
-    (blockedCount?`<button class="danger" onclick="editRecipe(${data.recipes.findIndex(blocked)})">Geblokkeerd recept controleren (${blockedCount})</button>`:'')+
+  return heading('Koken',add('Recept','editRecipe()'))+tabs(['Recepten','Weekmenu','Boodschappen ('+data.shop.filter(x=>!x.done).length+')'])+allergyNotice(true,blockedCount)+
     (tab===0?library(false):tab===1?planner():shopping())
 }
 function editRecipe(i=-1){
   const x=data.recipes[i]||{}
-  form(i<0?'Eigen recept':'Recept aanpassen',notice+nameField('Naam',x.name)+select('Maaltijd','group',[...slots,'Eigen'],groupOf(x))+numberField('Bereidingstijd in minuten','min',x.min)+
+  form(i<0?'Eigen recept':'Recept aanpassen',allergyNotice()+nameField('Naam',x.name)+select('Maaltijd','group',[...slots,'Eigen'],groupOf(x))+numberField('Bereidingstijd in minuten','min',x.min)+
     textarea('Ingrediënten voor 2 personen, één per regel','items',x.items,'required placeholder="200 g rijst"')+textarea('Bereiding','steps',x.steps,'required')+
     '<small>De tekstcontrole herkent bekende termen, maar kan allergenen missen.</small>'+
     '<label>Eigen foto (optioneel)<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
     (x.photo?'<label class="check"><input type="checkbox" name="clear">Eigen foto verwijderen</label>':''),async y=>{
-      if(blocked(y))return alert('Controleer je invoer op mosterd, noten, pinda’s of risicoproducten zoals pesto. Gebruik andere ingrediënten.')
+      if(blocked(y))return alert('Recept niet opgeslagen. Mogelijke match met je allergieën: '+hitText(allergyMatches(y))+'. Controleer de ingrediënten en bereiding.')
       if(!y.items.trim()||!y.steps.trim())return alert('Vul de ingrediënten en bereiding in.')
       if(x.photo&&!y.clear)y.photo=x.photo
       delete y.clear
@@ -69,13 +63,13 @@ function ingredientList(i,n){
 }
 function readRecipe(i,n=data.people,d=today()){
   const x=data.recipes[i]
-  if(blocked(x))return editRecipe(i)
+  if(blocked(x))return alert('Recept verborgen door je allergiefilter: '+hitText(allergyMatches(x)))
   const steps=cookSteps(x)
   modal(x.name,`${foodPic(x)}<div class="row section"><b>${esc(groupOf(x))} · ${x.min} min</b>
     <button onclick="cookTimer()">${icon('clock')} Kooktimer</button></div>
     <div class="buttons"><button class="primary" onclick="plan('${d}',${i},undefined,+$('#portion').value)">${icon('Mijn dag')} Inplannen</button>
     <button onclick="addFood(${i},+$('#portion').value)">${icon('basket')} Naar lijst</button>${pencil('editRecipe('+i+')')}</div>
-    ${notice}${safePrep(x)}<div class="row"><h3>Ingrediënten</h3><select aria-label="Porties" id="portion" onchange="$('#ingredients').innerHTML=ingredientList(${i},+this.value)">${Array.from({length:20},(_,k)=>`<option value="${k+1}" ${k+1===n?'selected':''}>${k+1} ${k?'personen':'persoon'}</option>`).join('')}</select></div>
+    ${allergyNotice()}${safePrep(x)}<div class="row"><h3>Ingrediënten</h3><select aria-label="Porties" id="portion" onchange="$('#ingredients').innerHTML=ingredientList(${i},+this.value)">${Array.from({length:20},(_,k)=>`<option value="${k+1}" ${k+1===n?'selected':''}>${k+1} ${k?'personen':'persoon'}</option>`).join('')}</select></div>
     <div id="ingredients">${ingredientList(i,n)}</div>
     <div class="row section"><h3>Bereiding</h3><button onclick="cookMode(${i},+$('#portion').value,'${d}',0)">Stap voor stap ${icon('arrow')}</button></div>${steps.map((s,k)=>`<label class="check step"><input type="checkbox"><span><b>${k+1}.</b> ${esc(s)}</span></label>`).join('')}`)
   tick()
@@ -88,7 +82,7 @@ function cookMode(i,n,d,k){
     <p class="cookStep">${esc(steps[k])}</p>
     <div class="row section">${pencil(k?`cookMode(${args},${k-1})`:`readRecipe(${args})`,k?'Vorige':'Recept')}
       <button class="primary" onclick="${k===steps.length-1?'closeBox()':`cookMode(${args},${k+1})`}">${k===steps.length-1?'Klaar':'Volgende'} ${icon('arrow')}</button></div>
-    <details><summary>Ingrediënten · ${n} pers.</summary>${ingredientList(i,n)}</details>${safePrep(x)}${notice}`)
+    <details><summary>Ingrediënten · ${n} pers.</summary>${ingredientList(i,n)}</details>${safePrep(x)}${allergyNotice()}`)
 }
 function cookTimer(){
   const val=prompt('Hoeveel minuten moet de kooktimer lopen?','10')
@@ -102,7 +96,7 @@ function plan(d,id,slot,n=data.people){
   if(fixed){id=old?.id??'';n=old?.n??data.people}
   const choices=data.recipes.map((x,i)=>[i,x.name]).filter(([i])=>!blocked(data.recipes[i])).sort(([a],[b])=>Number(groupOf(data.recipes[b])===slots[slot])-Number(groupOf(data.recipes[a])===slots[slot]))
   form('Maaltijd plannen',dateField(d)+select('Maaltijd','slot',slots.map((g,i)=>[i,g]),slot)+field('Zoeken','zoek','','search','placeholder="Gerecht of ingrediënt"')+select('Recept','id',[['','Kies een recept'],...choices],id)+numberField('Personen','n',n,1,20),x=>{
-    if(x.id==='')return alert('Kies een recept.')
+    if(x.id===''||blocked(data.recipes[x.id]))return alert('Kies een recept dat past bij je filters.')
     const k=x.date+'|'+x.slot
     if(data.plan[k]&&(!fixed||k!==d+'|'+slot)&&!confirm('De bestaande maaltijd vervangen?'))return
     if(fixed&&old)delete data.plan[d+'|'+slot]
@@ -134,6 +128,8 @@ function planned(d,s){
 }
 function mealRow(d,s){
   const r=planned(d,s),x=r&&data.recipes[r.id]
+  const saved=data.plan[d+'|'+s]
+  if(!r&&saved)return `<div class="line mealRow"><div class="danger"><b>${slots[s]} · recept verborgen</b><br>${esc(hitText(allergyMatches(data.recipes[saved.id])))}</div>${pencil(`plan('${d}',undefined,${s})`,'Vervangen')}</div>`
   return `<div class="line mealRow">${x?`<button class="plain mealBtn" onclick="readRecipe(${r.id},${r.n},'${d}')">${foodPic(x)}<div><small>${slots[s]} · ${r.n} pers.</small><br>${esc(x.name)}</div></button>${pencil(`plan('${d}',undefined,${s})`)}`:`<button class="plain" onclick="plan('${d}',undefined,${s})">${icon('plus')} ${slots[s]}</button>`}</div>`
 }
 function planner(){
@@ -159,12 +155,16 @@ function addItems(list){
     else data.shop.push({...a,done:false})
   }
 }
-function addFood(id,n){addItems(ingredients(data.recipes[id],n));save('Ingrediënten op je boodschappenlijst gezet')}
+function addFood(id,n){
+  if(blocked(data.recipes[id]))return alert('Dit recept past niet bij je allergiefilters.')
+  addItems(ingredients(data.recipes[id],n));save('Ingrediënten op je boodschappenlijst gezet')
+}
 function weekToList(){
   const list=[]
   for(const d of week(menuDay))for(let s=0;s<4;s++){const r=planned(d,s);if(r)list.push(...ingredients(data.recipes[r.id],r.n))}
   if(!list.length)return notify('Plan eerst een maaltijd.')
-  if(!confirm('Alle ingrediënten van deze week toevoegen? Hoeveelheden worden bij je bestaande lijst opgeteld.'))return
+  const skipped=week(menuDay).some(d=>slots.some((_,s)=>data.plan[d+'|'+s]&&!planned(d,s)))
+  if(!confirm((skipped?'Verborgen recepten worden overgeslagen. ':'')+'Ingrediënten van deze week toevoegen? Hoeveelheden worden bij je bestaande lijst opgeteld.'))return
   addItems(list);tab=2;save()
 }
 function aisle(x){
@@ -181,12 +181,13 @@ function shopping(){
   return `<div class="row section"><h2>${done} van ${data.shop.length} afgevinkt</h2><div class="buttons">${done?pencil('clearShop()','Afgevinkte wissen'):''}${pencil("editMoney(-1,true)","Uitgave boeken")}${add('Product','newProduct()')}</div></div>
     <div class="grid two">${['Groente en fruit','Vlees en vis','Zuivel en eieren','Voorraadkast','Overig','Afgevinkt'].map(g=>sorted[g]?`<div class="panel"><h3>${g}</h3>${sorted[g].map(x=>{
       const i=data.shop.indexOf(x)
+      if(blocked(x))return `<div class="line"><div class="danger"><b>Controleer · ${esc(hitText(allergyMatches(x)))}</b><br>${esc(itemLabel(x))}</div><button class="plain" aria-label="Product verwijderen" onclick="data.shop.splice(${i},1);save()">×</button></div>`
       return `<div class="line"><label class="check"><input type="checkbox" ${x.done?'checked':''} onchange="data.shop[${i}].done=this.checked;save()"><span>${esc(itemLabel(x))}</span></label><button class="plain" aria-label="Product verwijderen" onclick="data.shop.splice(${i},1);save()">×</button></div>`
     }).join('')}</div>`:'').join('')||empty('Voeg een product toe of zet je weekmenu op de lijst.')}</div>`
 }
 function newProduct(){
   form('Product toevoegen',nameField('Product met hoeveelheid',''),x=>{
-    if(blocked(x))return alert('Controleer dit product op mosterd, noten en pinda’s.')
+    if(blocked(x))return alert('Product niet toegevoegd. Controleer je allergieën: '+hitText(allergyMatches(x)))
     addItems([ingredient(x.name,2)]);save()
   })
 }

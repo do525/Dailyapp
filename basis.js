@@ -29,6 +29,7 @@ let filter='Alles',query='',favs=false,fast=false
 function normalize(v){
   const fresh={version:2,library:1,money:[],sport:[],recipes:structuredClone(standaard),plan:{},shop:[],tasks:[],journal:{},habits:[],limits:{},goals:[],fixed:[],routines:[],minutes:120,people:2,stars:[],clocks:[]}
   fresh.recipeEdition=3
+  fresh.allergies=allergieKeuze(!!v)
   if(!v)return fresh
   if(v.version===2){
     if((v.recipeEdition||1)<fresh.recipeEdition){
@@ -48,6 +49,7 @@ function normalize(v){
 function verify(v){
   const ensure=b=>{if(!b)throw Error('Ongeldige back-up')}
   if(v.budget)ensure(validBudget(v.budget))
+  ensure(validAllergies(v.allergies))
   const str=s=>typeof s==='string',num=n=>Number.isSafeInteger(n)&&n>=0,ids=a=>Array.isArray(a)&&a.length&&a.every(i=>num(i)&&moves[i])
   for(const k of ['money','sport','recipes','shop','tasks','habits','goals','fixed','routines'])ensure(Array.isArray(v[k])&&v[k].every(x=>x&&str(x.name)))
   for(const k of ['journal','limits','plan'])ensure(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k]))
@@ -58,7 +60,7 @@ function verify(v){
   for(const x of v.tasks)ensure(!x.time||str(x.time))
   for(const x of v.shop)ensure(x.qty==null||Number.isFinite(x.qty))
   for(const limit of Object.values(v.limits))ensure(num(limit))
-  for(const x of v.sport)ensure(num(x.min))
+  for(const x of v.sport)ensure(num(x.min)&&(x.km==null||Number.isFinite(x.km)&&x.km>0))
   for(const [k,x] of Object.entries(v.plan))ensure(dateOK(k.slice(0,10))&&/^\|[0-3]$/.test(k.slice(10))&&num(x.id)&&v.recipes[x.id]&&num(x.n)&&x.n>=1&&x.n<=20)
   for(const x of v.habits.concat(v.tasks))ensure(Array.isArray(x.done)&&x.done.every(dateOK)&&dateOK(x.date)&&(!x.ids||ids(x.ids)))
   for(const x of v.routines)ensure(ids(x.ids))
@@ -94,7 +96,7 @@ function modal(title,content){
   box.scrollTop=0
 }
 function go(i,t=0,d){
-  closeBox();page=i;tab=t;filter='Alles';query='';fast=favs=false
+  closeBox();page=i;tab=t;filter='Alles';query='';fast=favs=false;equipmentFilter=''
   if(i===4)day=d||today()
   if(i===3)menuDay=d||today()
   render();scrollTo(0,0)
@@ -143,15 +145,16 @@ function browse(){
   $('#results').innerHTML=order.map(i=>{
     const x=items[i]
     const g=sport?x.group:groupOf(x),star=data.stars.includes(page+'-'+i)
-    const tags=sport?[]:foodTags(x)
+    if(sport&&equipmentFilter&&equipment(i)!==equipmentFilter)return ''
+    const tags=sport?[equipment(i)]:foodTags(x)
     if((!sport&&blocked(x))||(filter!=='Alles'&&g!==filter&&!tags.includes(filter))||(favs&&!star)||(fast&&x.min>20)||!plainSearch([x.name,x.items,g,...tags].join(' ')).includes(plainSearch(query)))return ''
     n++
     return `<article class="card"><button class="openCard" onclick="${sport?'exercise':'readRecipe'}(${i})">
       ${sport?pose(i):foodPic(x)}
-      <div class="caption"><div class="meta">${esc(g)} <span>·</span> ${sport?x.reps:x.min+' min'}</div><h3>${esc(x.name)}</h3></div></button>
+      <div class="caption"><div class="meta">${esc(g)} <span>·</span> ${sport?x.reps:x.min+' min'}</div><h3>${esc(x.name)}</h3>${sport?`<small class="materialTag">${equipment(i)}</small>`:''}</div></button>
       <button class="fav ${star?'liked':''}" aria-label="Favoriet ${esc(x.name)}" aria-pressed="${star}" onclick="starItem(${i})">${icon('heart',star)}</button></article>`
   }).join('')||empty('Geen resultaten. Kies een ander filter of wis je zoekterm.')
-  $('#count').textContent=n+(sport?' oefeningen':' recepten')
+  $('#count').textContent=n+(sport?n===1?' oefening':' oefeningen':n===1?' recept':' recepten')
 }
 function starItem(i){
   let k=page+'-'+i
@@ -162,7 +165,7 @@ function library(sport){
   const groups=sport?[...new Set(moves.map(m=>m.group))]:['Mexicaans','Kip','Vis','Vlees',...slots,'Eigen']
   return `<div class="search"><div>${icon('search')}<input type="search" placeholder="${sport?'Zoek op oefening of spiergroep':'Zoek op gerecht of ingrediënt'}" value="${esc(query)}" oninput="query=this.value;browse()"></div>
   <button class="${favs?'active':''}" onclick="favs=!favs;render()">${icon('heart',favs)} Favorieten</button>
-  ${sport?'':`<button class="${fast?'active':''}" onclick="fast=!fast;render()">${icon('clock')} Tot 20 min</button>`}</div>
+  ${sport?`<select aria-label="Materiaal" id="equipmentFilter" onchange="equipmentFilter=this.value;browse()"><option value="">Alle materialen</option>${gearOptions.map(m=>`<option ${m===equipmentFilter?'selected':''}>${m}</option>`).join('')}</select>`:`<button class="${fast?'active':''}" onclick="fast=!fast;render()">${icon('clock')} Tot 20 min</button>`}</div>
   <div class="row filters"><div class="buttons">${['Alles',...groups].map(g=>`<button class="${filter===g?'active':''}" onclick="filter=this.textContent;render()">${g}</button>`).join('')}</div><small id="count"></small></div>
   <div id="results" class="grid"></div>`
 }
@@ -190,6 +193,8 @@ function tick(){
 }
 function settings(){
   modal('Instellingen',`${account.panel()}
+  <hr><div class="row"><div><h3>Voeding</h3><small>${allergySummary()}</small></div>
+  <button onclick="editAllergies()">${icon('Koken')} Allergieën</button></div>
   <hr><h3>Voorkeuren</h3><form id="prefs">${numberField('Standaard aantal personen','people',data.people,1,20)}${numberField('Eigen sportdoel per week (minuten)','minutes',data.minutes,1,10080)}<button class="primary">Opslaan</button></form>
   <hr><small>Timers geven een melding in de geopende app. Dagritme verstuurt geen meldingen op de achtergrond.</small>`)
   $('#prefs').onsubmit=e=>{e.preventDefault();data.people=+e.target.elements.people.value;data.minutes=+e.target.elements.minutes.value;save()}

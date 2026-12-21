@@ -59,7 +59,7 @@ poses.push(
 )
 const extraHeads={22:[214,97],26:[240,126],28:[206,55],30:[68,150],31:[215,64],32:[233,113],33:[234,95],34:[77,151],35:[105,87],36:[82,123],37:[216,96],40:[208,121],41:[185,154],43:[122,46]}
 function gear(i,wrist,other,line){
-  if([27,28,29,30,31].includes(i))return [other,wrist].map(([x,y])=>
+  if([27,28,29,30,31].includes(i)||moves[i].material==='Gewichten')return (moves[i].art?.single?[wrist]:[other,wrist]).map(([x,y])=>
     line('#394055',5,x-11,y,x+11,y)+line('#414f78',8,x-10,y-7,x-10,y+7)+line('#414f78',8,x+10,y-7,x+10,y+7)).join('')
   if(i===40)return line('#3363b1',18,128,101,151,94,183,101)
   return ''
