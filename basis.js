@@ -60,7 +60,12 @@ function verify(v){
   for(const x of v.tasks)ensure(!x.time||str(x.time))
   for(const x of v.shop)ensure(x.qty==null||Number.isFinite(x.qty))
   for(const limit of Object.values(v.limits))ensure(num(limit))
-  for(const x of v.sport)ensure(num(x.min)&&(x.km==null||Number.isFinite(x.km)&&x.km>0))
+  for(const x of v.sport){
+    ensure(num(x.min)&&(x.km==null||Number.isFinite(x.km)&&x.km>0))
+    ensure(x.place==null||['Thuis','Sportschool'].includes(x.place))
+    ensure(x.laps==null||(num(x.laps)&&x.laps>0&&Number.isFinite(x.pool)&&x.pool>0))
+    ensure(x.score==null||str(x.score))
+  }
   for(const [k,x] of Object.entries(v.plan))ensure(dateOK(k.slice(0,10))&&/^\|[0-3]$/.test(k.slice(10))&&num(x.id)&&v.recipes[x.id]&&num(x.n)&&x.n>=1&&x.n<=20)
   for(const x of v.habits.concat(v.tasks))ensure(Array.isArray(x.done)&&x.done.every(dateOK)&&dateOK(x.date)&&(!x.ids||ids(x.ids)))
   for(const x of v.routines)ensure(ids(x.ids))
@@ -97,6 +102,7 @@ function modal(title,content){
 }
 function go(i,t=0,d){
   closeBox();page=i;tab=t;filter='Alles';query='';fast=favs=false;equipmentFilter=''
+  if(i===2)sportFilter=''
   if(i===4)day=d||today()
   if(i===3)menuDay=d||today()
   render();scrollTo(0,0)
@@ -129,7 +135,7 @@ function form(title,content,submit,remove,btn='Opslaan'){
   if(remove)$('#remove').onclick=()=>{if(confirm('Wil je dit verwijderen?'))remove()}
 }
 function start(){
-  const cards=[['Mijn dag','Planning en gewoontes','#ffe8a6'],['Koken','Recepten en boodschappen','#ffdac6'],['Sporten','Oefeningen en schema’s','#dedaff'],['Geldzaken','Budget en spaardoelen','#c2e9da']]
+  const cards=[['Mijn dag','Planning en gewoontes','#ffe8a6'],['Koken','Recepten en boodschappen','#ffdac6'],['Sporten','Thuis, sportschool en logboek','#dedaff'],['Geldzaken','Budget en spaardoelen','#c2e9da']]
   return `<div class="welcome"><div class="overline">${fmt(today(),true)}</div><h1>Wat wil je doen?</h1></div>
     <div class="choices">${cards.map(([name,sub,color],i)=>`<button class="choice" style="--bg:${color}" onclick="go(${4-i})">
     <svg viewBox="0 0 360 260" class="art" aria-hidden="true"><circle cx="180" cy="137" r="115" fill="white" opacity=".29"/><ellipse cx="180" cy="232" rx="101" ry="10" opacity=".07"/>${drawings[3-i]}</svg>
@@ -141,12 +147,12 @@ const plainSearch=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').trim
 function browse(){
   const sport=page===2,items=sport?moves:data.recipes
   let n=0
-  const order=sport?sportOrder:variedOrder(items)
+  const order=sport?sportKeuze():variedOrder(items)
   $('#results').innerHTML=order.map(i=>{
     const x=items[i]
     const g=sport?x.group:groupOf(x),star=data.stars.includes(page+'-'+i)
     if(sport&&equipmentFilter&&equipment(i)!==equipmentFilter)return ''
-    const tags=sport?[equipment(i)]:foodTags(x)
+    const tags=sport?[equipment(i),x.spieren||'']:foodTags(x)
     if((!sport&&blocked(x))||(filter!=='Alles'&&g!==filter&&!tags.includes(filter))||(favs&&!star)||(fast&&x.min>20)||!plainSearch([x.name,x.items,g,...tags].join(' ')).includes(plainSearch(query)))return ''
     n++
     return `<article class="card"><button class="openCard" onclick="${sport?'exercise':'readRecipe'}(${i})">
@@ -162,10 +168,11 @@ function starItem(i){
   persist();browse()
 }
 function library(sport){
-  const groups=sport?[...new Set(moves.map(m=>m.group))]:['Mexicaans','Kip','Vis','Vlees',...slots,'Eigen']
+  const groups=sport?[...new Set(sportKeuze().map(i=>moves[i].group))]:['Mexicaans','Kip','Vis','Vlees',...slots,'Eigen']
+  const gearList=sportLocatie==='Sportschool'?soortenToestel:gearOptions
   return `<div class="search"><div>${icon('search')}<input type="search" placeholder="${sport?'Zoek op oefening of spiergroep':'Zoek op gerecht of ingrediënt'}" value="${esc(query)}" oninput="query=this.value;browse()"></div>
   <button class="${favs?'active':''}" onclick="favs=!favs;render()">${icon('heart',favs)} Favorieten</button>
-  ${sport?`<select aria-label="Materiaal" id="equipmentFilter" onchange="equipmentFilter=this.value;browse()"><option value="">Alle materialen</option>${gearOptions.map(m=>`<option ${m===equipmentFilter?'selected':''}>${m}</option>`).join('')}</select>`:`<button class="${fast?'active':''}" onclick="fast=!fast;render()">${icon('clock')} Tot 20 min</button>`}</div>
+  ${sport?`<select aria-label="Materiaal" id="equipmentFilter" onchange="equipmentFilter=this.value;browse()"><option value="">${sportLocatie==='Sportschool'?'Alle apparaten':'Alle materialen'}</option>${gearList.map(m=>`<option ${m===equipmentFilter?'selected':''}>${m}</option>`).join('')}</select>`:`<button class="${fast?'active':''}" onclick="fast=!fast;render()">${icon('clock')} Tot 20 min</button>`}</div>
   <div class="row filters"><div class="buttons">${['Alles',...groups].map(g=>`<button class="${filter===g?'active':''}" onclick="filter=this.textContent;render()">${g}</button>`).join('')}</div><small id="count"></small></div>
   <div id="results" class="grid"></div>`
 }

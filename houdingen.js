@@ -46,10 +46,11 @@ function pose(i){
     17:line('#7361ac',4,64,137,108,137)+line('#7361ac',4,98,127,108,137,98,147),
     2:line('#7361ac',4,104,151,104,119)+line('#7361ac',4,96,128,104,119,112,128)})[i]||''
   const backView=i===6
+  const machine=moves[i].machine?tekenToestel(i,line,dot):null
   return `<svg class="pose" role="img" aria-label="${esc(moves[i].name)}" viewBox="0 0 320 190" style="background:${['#ede9ff','#e1f3eb','#ffeadc','#e3edff'][i%4]}">
     <circle cx="160" cy="99" r="85" fill="#ffffff" opacity=".42"/>
     <ellipse cx="160" cy="172" rx="120" ry="7" fill="#192645" opacity=".10"/>
-    ${floor?line('#8e85bc',7,36,172,278,172):''}${wall}${chair}
+    ${floor?line('#8e85bc',7,36,172,278,172):''}${wall}${chair}${machine?.achter||''}
     ${i===23?'<rect x="163" y="140" width="90" height="32" rx="5" fill="#7588ad"/>':i===24?line('#9194b7',5,79,24,79,171):''}
     ${leg(l,m,n,o,true)}${arm(p,q,r,s,true)}
     ${line(skin,12,x,y,X,Y)}
@@ -57,5 +58,5 @@ function pose(i){
     ${leg(a,b,c,d,false)}${line(ink,18,h,k,h,k+1)}${arm(e,f,g,j,false)}
     ${dot(X,Y-2,14,ink)}${i%2===0?dot(X-10,Y-12,7,ink):''}
     ${backView?'':`<g transform="rotate(${[3,12,14].includes(i)?-75:i===10||i===11?42:0} ${X} ${Y})">${dot(X+(front?0:4),Y+2,11,skin)}${dot(X+6,Y+1,1.3,ink)}${front?dot(X-5,Y+1,1.3,ink):dot(X-5,Y-5,7,ink)}</g>`}
-    ${props}${gear(i,[g,j],[r,s],line)}${art.band?line('#dd4671',art.band.length===4?7:4,...art.band):''}</svg>`
+    ${props}${gear(i,[g,j],[r,s],line)}${art.band?line('#dd4671',art.band.length===4?7:4,...art.band):''}${machine?.voor||''}</svg>`
 }

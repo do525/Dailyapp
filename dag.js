@@ -8,7 +8,7 @@ function homeSummary(){
   return [
     ['Mijn dag',tasks.filter(x=>x.done.includes(d)).length+' / '+tasks.length+' taken','go(4)'],
     ['Koken',meals.length+' maaltijden','go(3,1)'],
-    ['Sport',sportMins(d)+' min bewogen','go(2,2)'],
+    ['Sport',sportMins(d)+' min bewogen','go(2,3)'],
     ['basket',data.shop.filter(x=>!x.done).length+' boodschappen','go(3,2)']
   ].map(([ic,t,a])=>`<button onclick="${a}">${icon(ic)}${t}</button>`).join('')
 }
@@ -24,7 +24,7 @@ function dayPage(){
       ${tasks.length?progress(tasks.filter(x=>x.done.includes(day)).length,tasks.length):''}
       ${tasks.map(x=>{
         const i=data.tasks.indexOf(x)
-        return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('tasks',${i})"><span><small>${esc([x.time,x.repeat==='Eenmalig'?'':x.repeat,x.ids?'Training':''].filter(Boolean).join(' · '))}</small><br>${esc(x.name)}</span></label>
+        return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('tasks',${i})"><span><small>${esc([x.time,x.repeat==='Eenmalig'?'':x.repeat,x.ids?'Training · '+trainingLocatie(x.ids):''].filter(Boolean).join(' · '))}</small><br>${esc(x.name)}</span></label>
         ${x.ids?`<button class="primary" onclick="startTraining(data.tasks[${i}],{x:data.tasks[${i}],d:day})">Start</button>`:''}${pencil('editTask('+i+')')}</div>`
       }).join('')||empty('Nog geen taken. Plan een afspraak of een training.')}
       <div class="buttons">${pencil('editTask()','+ Taak')}${pencil('chooseWorkout()','+ Training')}</div>
@@ -35,7 +35,7 @@ function dayPage(){
       ${slots.map((_,s)=>mealRow(day,s)).join('')}</div>
       <div class="panel"><div class="row"><h2>Dagboek</h2>${pencil('tab=3;render()','Openen')}</div>
       <p>${esc(j.mood||'Nog geen stemming')} · ${j.sleep!=null?esc(j.sleep)+' uur slaap':'Slaap invullen'}</p>${waterRow(j)}
-      <small>${sportMins(day)} minuten beweging · ${data.shop.filter(x=>!x.done).length} openstaande boodschappen</small></div></div></div>`,
+      <small>${sportMins(day)} minuten beweging · ${data.shop.filter(x=>!x.done).length} openstaande boodschappen</small>${sportOpDag(day)}</div></div></div>`,
       ()=>`<div class="panel"><div class="row"><h2>Dagelijkse gewoontes</h2>${add('Gewoonte','editHabit()')}</div>${habitList(habits,true)}</div>`,
       ()=>`<div class="panel"><div class="row"><h2>Hoe gaat het?</h2>${pencil('journalForm()','Invullen')}</div>
       ${waterRow(j)}<div class="line">Stemming<b>${esc(j.mood||'–')}</b></div><div class="line">Slaap<b>${j.sleep!=null?esc(j.sleep)+' uur':'–'}</b></div>
@@ -80,15 +80,15 @@ function monthCalendar(){
     <h2>${fmt(day,true)}</h2>
     ${tasksOn(day).map(x=>{
       const i=data.tasks.indexOf(x)
-      return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('tasks',${i})"><span><small>${esc(x.time||'Hele dag')}${x.ids?' · Sport':''}</small><br>${esc(x.name)}</span></label>${pencil('editTask('+i+')')}</div>`
+      return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('tasks',${i})"><span><small>${esc(x.time||'Hele dag')}${x.ids?' · '+trainingLocatie(x.ids):''}</small><br>${esc(x.name)}</span></label>${pencil('editTask('+i+')')}</div>`
     }).join('')||empty('Nog niets ingepland.')}
     <div class="buttons">${pencil('editTask()','+ Taak')}${pencil('chooseWorkout()','+ Training')}</div>
-    ${sportMins(day)?`<p>${sportMins(day)} min gesport</p>`:''}
+    ${sportMins(day)?`<p>${sportMins(day)} min gesport</p>${sportOpDag(day)}`:''}
     <h3 class="section">Maaltijden</h3>${slots.map((_,s)=>mealRow(day,s)).join('')}
     <button class="primary" onclick="go(4,0,day)">Dagplanning openen ${icon('arrow')}</button></section></div>`
 }
-function chooseWorkout(){
-  modal('Training plannen',routines().map((x,i)=>`<button class="line" onclick="editTask(-1,{...routines()[${i}],date:day})">${esc(x.name)} ${icon('plus')}</button>`).join(''))
+function chooseWorkout(place=sportLocatie){
+  modal('Training plannen',locatieKnoppen(place,true)+routines().map((x,i)=>trainingLocatie(x.ids)===place?`<button class="line" onclick="editTask(-1,{...routines()[${i}],date:day})">${esc(x.name)} ${icon('plus')}</button>`:'').join(''))
 }
 function editTask(i=-1,initial={}){
   const x=data.tasks[i]||initial

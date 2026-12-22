@@ -281,3 +281,54 @@ dialog:has(#allergyForm){width:min(650px,95vw);padding-bottom:0}
   #equipmentFilter{flex:1}
   .routineChoice .pose{width:50px}
 }
+.locationPicker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;background:#eeedf3;border:1px solid #e0dfe8;padding:6px;border-radius:20px;margin-bottom:16px}
+.locationPicker button{background:transparent;color:#54516d;gap:12px;border:1px solid transparent;text-align:left;padding:11px 8px;font-size:17px}
+.locationPicker button:hover{background:#ffffff80}
+.locationPicker button[aria-pressed=true]{background:white;color:#513897;border-color:#d4cbef;box-shadow:0 2px 6px #372b7310}
+.locationPicker button svg{width:26px;height:26px}
+.locationPicker small{display:block;color:inherit;font-weight:450;font-size:13px}
+.machineFocus,.machineHint{font-size:14px;color:var(--muted)}
+.machineFocus{margin-top:8px}
+.machineHint{margin:0 0 14px}
+.quickSports,.moreSports,.sportFields{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sportPick{border:1px solid var(--line);border-radius:18px;background:white;justify-content:space-between;text-align:left;padding:18px}
+.sportPick:hover{background:#f2effc;border-color:#b4a5e5}
+.sportPick b{display:block;font-size:17px;letter-spacing:-.02em}
+.sportPick small{display:block;font-weight:450;font-size:13px;margin-top:3px}
+.sportPick>svg:last-child{padding:5px;border-radius:50%;background:#eeebfa;color:#543a96;width:29px;height:29px}
+.quickSports .sportPick{position:relative;flex-direction:column;align-items:flex-start;gap:18px;color:#192f38;border:1px solid #24255508}
+.quickSports .sportPick:first-child{background:#d6edff;color:#215573}
+.quickSports .sportPick:nth-child(2){background:#d4f0e2;color:#195544}
+.quickSports .sportPick:nth-child(3){background:#ffe5d4;color:#894019}
+.quickSports .sportPick:nth-child(4){background:#e8e2ff;color:#513897}
+.quickSports .sportPick:hover{border-color:currentColor}
+.quickSports .sportPick b{font-size:21px}
+.quickSports .sportPick small{color:inherit}
+.quickSports .sportPick>svg:first-child{width:56px;height:56px}
+.quickSports .sportPick>svg:last-child{position:absolute;top:15px;right:15px;background:#fff9;color:inherit}
+.sportFields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sportFields label{margin:0 0 8px;min-width:0}
+#sportPreview:not([hidden]){display:block;font-weight:600}
+#sportFilter{width:auto;max-width:100%}
+.sportHistory{margin-top:12px}
+@media(max-width:930px){
+  .moreSports{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .quickSports,.moreSports{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .sportPick{padding:14px}
+}
+@media(max-width:560px){
+  body[data-page="2"] .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-bottom:10px;margin-bottom:14px}
+  body[data-page="2"] .tabs button{padding:9px 3px;border:0;border-radius:12px;font-size:14px;white-space:normal}
+  body[data-page="2"] .tabs .selected{background:var(--tint)}
+  .locationPicker{padding:4px;gap:3px;border-radius:16px}
+  .locationPicker button{gap:7px;font-size:15px;padding:9px 4px}
+  .locationPicker button svg{width:20px;height:20px}
+  .locationPicker small{font-size:12px}
+  .moreSports{grid-template-columns:1fr}
+  .sportPick{padding:12px 14px}
+  .quickSports .sportPick b{font-size:18px}
+  .quickSports .sportPick>svg:first-child{width:44px;height:44px}
+  .sportFields{grid-template-columns:1fr;gap:4px}
+}
