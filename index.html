@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f8f3">
 <title>Dagritme</title>
+<link rel="icon" type="image/png" href="dagritme.png" sizes="180x180">
+<link rel="icon" type="image/svg+xml" href="dagritme.svg" sizes="any">
+<link rel="apple-touch-icon" href="dagritme.png" sizes="180x180">
 <link rel="stylesheet" href="stijl.css">
 </head>
 <body>
 <header><div class="wrap row">
-<button class="brand plain" disabled onclick="go(0)"><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#194d40"/><path fill="#caf0a7" d="M8 13Q21 13 20 30Q8 30 8 13M21 25Q17 9 32 8Q33 22 21 25"/></svg>Dagritme</button>
+<button class="brand plain" disabled onclick="go(0)"><img src="dagritme.svg" alt="" width="37" height="37">Dagritme</button>
 <nav hidden aria-label="Onderdelen"></nav>
 <button hidden id="backup" onclick="settings()" aria-label="Instellingen en back-up"></button>
 </div></header>
@@ -35,6 +38,8 @@
 
 <script src="dag.js"></script>
 <script src="agenda.js"></script>
+<script src="voedingswaarden.js"></script>
+<script src="calorieen.js"></script>
 <script src="opslag.js"></script>
 <script src="account.js"></script>
 <script>account.start()</script>

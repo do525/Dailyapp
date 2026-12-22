@@ -332,3 +332,61 @@ dialog:has(#allergyForm){width:min(650px,95vw);padding-bottom:0}
   .quickSports .sportPick>svg:first-child{width:44px;height:44px}
   .sportFields{grid-template-columns:1fr;gap:4px}
 }
+
+/* Calorieënteller */
+.kcalLink{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;width:100%;gap:8px 14px;padding:17px 20px}
+.kcalLink>span:first-child{grid-column:1;font-size:19px;letter-spacing:-.03em}
+.kcalLink>svg{grid-column:2;grid-row:1}
+.kcalEat{--tone:#8c411a;--surface:#ffecde}
+.kcalMove{--tone:#514494;--surface:#eeebff}
+.kcalLink span:not(:first-child),.kcalTotals h3{display:flex;align-items:center;gap:8px;color:var(--tone)}
+.kcalLink span:not(:first-child){grid-column:1/-1;font-weight:500;flex-wrap:wrap}
+.kcalLink b{margin-left:auto}
+.homeStats+.kcalLink{margin-top:14px}
+.kcalTotals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.kcalTotals section{display:grid;grid-template-rows:auto auto 1fr auto;align-items:start;padding:22px;border-radius:22px;background:var(--surface);color:var(--tone)}
+.kcalTotals strong{font-variant-numeric:tabular-nums;line-height:1.15}
+.kcalTotals small{color:inherit;margin-bottom:18px}
+.kcalTotals .primary{background:var(--tone);justify-self:start}
+.kcalTotals .primary:hover{filter:brightness(.92)}
+.kcalLogs{align-items:start}
+.kcalLogs h3{margin:18px 0 2px;font-size:15px;color:var(--muted)}
+.kcalLogs .panel>p,.kcalLogs .panel>.plain{margin-top:12px}
+button.kcalRow{text-align:left;padding-block:12px;padding-inline:0;border-radius:0;font-weight:500;flex-wrap:nowrap}
+.kcalRow span{flex:1}
+.kcalRow small{display:block;font-weight:400}
+.kcalRecipe button{background:white}
+.kcalRecipe summary{cursor:pointer;margin-top:8px}
+.kcalRecipe .line b{flex-shrink:0}
+.kcalPreview{display:block;font-weight:600}
+.kcalWeek{display:grid;grid-template-columns:1fr 1.15fr 1.3fr;gap:6px;align-items:center;text-align:right;padding:10px;width:100%;font-variant-numeric:tabular-nums}
+.kcalWeek>:first-child{text-align:left}
+button.kcalWeek{background:transparent;font-weight:400}
+button.kcalWeek:hover,div.kcalWeek:not(.meta){background:var(--tint);border-radius:12px}
+@media(min-width:850px){
+  .homeStats+.kcalLink{display:flex;gap:30px}
+  .homeStats+.kcalLink>span:first-child{margin-right:auto}
+}
+@media(max-width:760px){
+  body[data-page="4"] .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-bottom:8px;margin-bottom:12px}
+  body[data-page="4"] .tabs button{white-space:normal;font-size:clamp(12px,3.3vw,15px);border:0;border-radius:11px;padding:10px 0}
+  body[data-page="4"] .tabs .selected{background:var(--tint)}
+}
+@media(max-width:560px){
+  .kcalTotals{gap:9px}
+  .kcalTotals section{padding:15px 11px 11px;border-radius:17px}
+  .kcalTotals h3{gap:5px;font-size:15px}
+  .kcalTotals h3 svg{width:17px}
+  .kcalTotals strong{font-size:23px}
+  .kcalTotals small,.kcalWeek{font-size:13px}
+  .kcalTotals small{margin-bottom:12px}
+  .kcalTotals .primary{padding:10px 3px;width:100%;gap:3px;font-size:13px}
+  .kcalTotals .primary svg{width:16px}
+  .kcalLink{font-size:14px;padding-inline:13px}
+  .kcalWeek{padding-inline:3px}
+}
+@media(max-width:370px){
+  .kcalTotals h3 svg,.kcalTotals .primary svg{display:none}
+  .kcalTotals .primary{padding-inline:0}
+  .kcalLink span:not(:first-child){gap:5px;font-size:13px}
+}

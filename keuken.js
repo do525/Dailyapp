@@ -6,10 +6,10 @@ function foodPic(x){
   const id=recipeIds.get(x.name)??-1
   if(id>=27){
     const tile=id-27
-    return `<div class="food" role="img" aria-label="Illustratie van ${esc(x.name)}" style="--image:url(recepten-${Math.floor(tile/16)}.webp);--size:400%;--x:${tile%4*100/3}%;--y:${Math.floor(tile%16/4)*100/3}%"></div>`
+    return `<div class="food" role="img" aria-label="Illustratie van ${esc(x.name)}" style="--image:url(recepten-${Math.floor(tile/16)}.png);--size:400%;--x:${tile%4*100/3}%;--y:${Math.floor(tile%16/4)*100/3}%"></div>`
   }
   if(id<0)return `<svg class="food custom" viewBox="0 0 360 260">${drawings[2]}</svg>`
-  return `<div class="food" role="img" aria-label="Illustratie van ${esc(x.name)}" style="--image:url(gerechten-${Math.floor(id/9)}.webp);--x:${id%3*50}%;--y:${Math.floor(id%9/3)*50}%"></div>`
+  return `<div class="food" role="img" aria-label="Illustratie van ${esc(x.name)}" style="--image:url(gerechten-${Math.floor(id/9)}.png);--x:${id%3*50}%;--y:${Math.floor(id%9/3)*50}%"></div>`
 }
 function kitchenPage(){
   const blockedCount=data.recipes.filter(blocked).length
@@ -19,6 +19,7 @@ function kitchenPage(){
 function editRecipe(i=-1){
   const x=data.recipes[i]||{}
   form(i<0?'Eigen recept':'Recept aanpassen',allergyNotice()+nameField('Naam',x.name)+select('Maaltijd','group',[...slots,'Eigen'],groupOf(x))+numberField('Bereidingstijd in minuten','min',x.min)+
+    field('Kcal per persoon (optioneel)','kcal',x.kcal,'number','min="0" max="100000" placeholder="Leeg laten voor een schatting indien mogelijk"')+
     textarea('Ingrediënten voor 2 personen, één per regel','items',x.items,'required placeholder="200 g rijst"')+textarea('Bereiding','steps',x.steps,'required')+
     '<small>De tekstcontrole herkent bekende termen, maar kan allergenen missen.</small>'+
     '<label>Eigen foto (optioneel)<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
@@ -41,6 +42,8 @@ function editRecipe(i=-1){
           y.photo=canvas.toDataURL('image/jpeg',.78)
         }catch{current.querySelector('.primary').disabled=false;return alert('Kies een leesbare JPG, PNG of WebP.')}
       }
+      if(y.kcal==='')delete y.kcal
+      else y.kcal=+y.kcal
       y.min=+y.min;data.recipes[i<0?data.recipes.length:i]=y
       filter='Alles';query='';fast=favs=false;save('Recept opgeslagen')
     },i<0?null:()=>{
@@ -61,7 +64,7 @@ const itemLabel=x=>(x.qty!=null?Number(x.qty).toLocaleString('nl-NL',{maximumFra
 function ingredientList(i,n){
   return ingredients(data.recipes[i],n).map(x=>`<label class="check"><input type="checkbox"><span>${esc(itemLabel(x))}</span></label>`).join('')
 }
-function readRecipe(i,n=data.people,d=today()){
+function readRecipe(i,n=data.people,d=today(),slot){
   const x=data.recipes[i]
   if(blocked(x))return alert('Recept verborgen door je allergiefilter: '+hitText(allergyMatches(x)))
   const steps=cookSteps(x)
@@ -69,7 +72,7 @@ function readRecipe(i,n=data.people,d=today()){
     <button onclick="cookTimer()">${icon('clock')} Kooktimer</button></div>
     <div class="buttons"><button class="primary" onclick="plan('${d}',${i},undefined,+$('#portion').value)">${icon('Mijn dag')} Inplannen</button>
     <button onclick="addFood(${i},+$('#portion').value)">${icon('basket')} Naar lijst</button>${pencil('editRecipe('+i+')')}</div>
-    ${allergyNotice()}${safePrep(x)}<div class="row"><h3>Ingrediënten</h3><select aria-label="Porties" id="portion" onchange="$('#ingredients').innerHTML=ingredientList(${i},+this.value)">${Array.from({length:20},(_,k)=>`<option value="${k+1}" ${k+1===n?'selected':''}>${k+1} ${k?'personen':'persoon'}</option>`).join('')}</select></div>
+    ${energieRecept(i,d,slot)}${allergyNotice()}${safePrep(x)}<div class="row"><h3>Ingrediënten</h3><select aria-label="Porties" id="portion" onchange="$('#ingredients').innerHTML=ingredientList(${i},+this.value)">${Array.from({length:20},(_,k)=>`<option value="${k+1}" ${k+1===n?'selected':''}>${k+1} ${k?'personen':'persoon'}</option>`).join('')}</select></div>
     <div id="ingredients">${ingredientList(i,n)}</div>
     <div class="row section"><h3>Bereiding</h3><button onclick="cookMode(${i},+$('#portion').value,'${d}',0)">Stap voor stap ${icon('arrow')}</button></div>${steps.map((s,k)=>`<label class="check step"><input type="checkbox"><span><b>${k+1}.</b> ${esc(s)}</span></label>`).join('')}`)
   tick()
@@ -130,7 +133,7 @@ function mealRow(d,s){
   const r=planned(d,s),x=r&&data.recipes[r.id]
   const saved=data.plan[d+'|'+s]
   if(!r&&saved)return `<div class="line mealRow"><div class="danger"><b>${slots[s]} · recept verborgen</b><br>${esc(hitText(allergyMatches(data.recipes[saved.id])))}</div>${pencil(`plan('${d}',undefined,${s})`,'Vervangen')}</div>`
-  return `<div class="line mealRow">${x?`<button class="plain mealBtn" onclick="readRecipe(${r.id},${r.n},'${d}')">${foodPic(x)}<div><small>${slots[s]} · ${r.n} pers.</small><br>${esc(x.name)}</div></button>${pencil(`plan('${d}',undefined,${s})`)}`:`<button class="plain" onclick="plan('${d}',undefined,${s})">${icon('plus')} ${slots[s]}</button>`}</div>`
+  return `<div class="line mealRow">${x?`<button class="plain mealBtn" onclick="readRecipe(${r.id},${r.n},'${d}',${s})">${foodPic(x)}<div><small>${slots[s]} · ${r.n} pers.</small><br>${esc(x.name)}</div></button>${pencil(`plan('${d}',undefined,${s})`)}`:`<button class="plain" onclick="plan('${d}',undefined,${s})">${icon('plus')} ${slots[s]}</button>`}</div>`
 }
 function planner(){
   return `<div class="row section">${weekNav(menuDay,'menuDay')}<div class="buttons"><button onclick="fillWeek()">Lege plekken vullen</button><button class="primary" onclick="weekToList()">${icon('basket')} Week naar lijst</button></div></div>

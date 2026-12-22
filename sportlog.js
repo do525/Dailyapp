@@ -25,6 +25,7 @@ function sportCijfers(x){
     }
   }
   if(x.score)list.push('Uitslag '+x.score)
+  if(x.activeKcal!=null)list.push((x.estimated?'± ':'')+kcalTekst(x.activeKcal)+' actief')
   return list.join(' · ')
 }
 function sportSamenvatting(list){
@@ -65,7 +66,7 @@ function logSport(i=-1,move=null,work=null,choice=null){
     `<datalist id="sportsList">${sportsList.map(s=>`<option value="${s}"></option>`).join('')}</datalist>`+
     field('Activiteit','name',x.name,'text','maxlength="95" placeholder="Bijvoorbeeld avondtraining"')+
     select('Trainingslocatie (optioneel)','place',[['','Geen locatie'],'Thuis','Sportschool'],x.place||'')+
-    '<div class="sportFields">'+numberField('Minuten','min',x.min)+dateField(x.date||today())+'</div>'+
+    '<div class="sportFields">'+numberField('Minuten','min',x.min)+dateField(x.date||(page===4?day:today()))+'</div>'+
     `<div id="swimFields" hidden><div class="sportFields">
       ${field('Banen (optioneel)','laps',x.laps,'number','min="1" max="9999" step="1" placeholder="Bijv. 20"')}
       ${select('Badlengte','pool',[[25,'25 meter'],[50,'50 meter'],[20,'20 meter'],[33.33,'33,33 meter']],x.pool||25)}
@@ -73,12 +74,16 @@ function logSport(i=-1,move=null,work=null,choice=null){
     field('Afstand in km (optioneel)','km',x.laps?'':x.km?.toString().replace('.',','),'text','inputmode="decimal" placeholder="Bijvoorbeeld 5,2"')+
     '<div id="matchFields" hidden>'+field('Uitslag (optioneel)','score',x.score,'text','maxlength="60" placeholder="Bijvoorbeeld 2–1 of 6–4, 6–3"')+'</div>'+
     '<output id="sportPreview" class="notice" hidden></output>'+
+    sportEnergieVelden(x)+
     textarea('Sets, herhalingen, gewicht of notities','details',x.details),y=>{
       y.name=y.name.trim()||sportNaam(y.kind)
       if(!y.name)return alert('Kies een sport of vul een activiteit in.')
       y.kind=sportNaam(y.kind)||(sportsList.includes(sportNaam(y.name))?sportNaam(y.name):'Overig')
       if(!y.place)delete y.place
       y.min=+y.min
+      const energie=sportEnergie(y,x)
+      delete y.activeKcal;delete y.kg
+      Object.assign(y,energie)
       if(y.kind==='Zwemmen'&&y.laps){
         y.pool=+y.pool;y.laps=+y.laps
         y.km=y.laps*y.pool/1000
@@ -91,6 +96,7 @@ function logSport(i=-1,move=null,work=null,choice=null){
       }
       if(!metScore.includes(y.kind)||!y.score.trim())delete y.score
       data.sport[i<0?data.sport.length:i]=y;sportDay=y.date
+      if(page===4)day=y.date
       if(work){
         if(work.task&&data.tasks.includes(work.task.x)&&!work.task.x.done.includes(work.task.d))work.task.x.done.push(work.task.d)
         session=null
@@ -113,6 +119,7 @@ function logSport(i=-1,move=null,work=null,choice=null){
     const preview=$('#sportPreview')
     preview.hidden=!(km>0&&Number.isFinite(km))
     preview.textContent=preview.hidden?'':sportCijfers({name:f.name.value,kind,km,min:+f.min.value,laps,pool})
+    sportEnergiePreview(f,x)
   }
   $('#form').oninput=update
   f.kind.onchange=()=>{

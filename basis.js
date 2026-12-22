@@ -29,6 +29,8 @@ let filter='Alles',query='',favs=false,fast=false
 function normalize(v){
   const fresh={version:2,library:1,money:[],sport:[],recipes:structuredClone(standaard),plan:{},shop:[],tasks:[],journal:{},habits:[],limits:{},goals:[],fixed:[],routines:[],minutes:120,people:2,stars:[],clocks:[]}
   fresh.recipeEdition=3
+  fresh.consumed=[]
+  fresh.bodyKg=null
   fresh.allergies=allergieKeuze(!!v)
   if(!v)return fresh
   if(v.version===2){
@@ -56,11 +58,21 @@ function verify(v){
   for(const x of v.recipes)ensure(str(x.items)&&str(x.steps)&&num(x.min)&&(!x.photo||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo)))
   for(const x of [...v.money,...v.sport])ensure(dateOK(x.date)&&str(x.kind))
   for(const x of v.money.concat(v.fixed))ensure(num(x.amount))
+  ensure(v.bodyKg==null||Number.isFinite(v.bodyKg)&&v.bodyKg>0&&v.bodyKg<=700)
+  ensure(Array.isArray(v.consumed))
+  for(const x of v.consumed){
+    ensure(x&&str(x.name)&&dateOK(x.date)&&slots.includes(x.group)&&eetEenheden.includes(x.unit))
+    ensure(Number.isFinite(x.rate)&&x.rate>=0&&x.rate<=100000&&Number.isFinite(x.amount)&&x.amount>0&&x.amount<=100000)
+    ensure(typeof x.estimated==='boolean')
+  }
+  for(const x of v.recipes)ensure(x.kcal==null||num(x.kcal)&&x.kcal<=100000)
   for(const x of v.fixed)ensure(num(x.day)&&x.day>=1&&x.day<=31&&str(x.id))
   for(const x of v.tasks)ensure(!x.time||str(x.time))
   for(const x of v.shop)ensure(x.qty==null||Number.isFinite(x.qty))
   for(const limit of Object.values(v.limits))ensure(num(limit))
   for(const x of v.sport){
+    ensure(x.activeKcal==null||num(x.activeKcal))
+    ensure(x.estimated==null||typeof x.estimated==='boolean')
     ensure(num(x.min)&&(x.km==null||Number.isFinite(x.km)&&x.km>0))
     ensure(x.place==null||['Thuis','Sportschool'].includes(x.place))
     ensure(x.laps==null||(num(x.laps)&&x.laps>0&&Number.isFinite(x.pool)&&x.pool>0))
@@ -141,7 +153,7 @@ function start(){
     <svg viewBox="0 0 360 260" class="art" aria-hidden="true"><circle cx="180" cy="137" r="115" fill="white" opacity=".29"/><ellipse cx="180" cy="232" rx="101" ry="10" opacity=".07"/>${drawings[3-i]}</svg>
     <div><h2>${name}${icon('arrow')}</h2><p>${sub}</p></div></button>`).join('')}</div>
     <div class="row section"><h2>Vandaag</h2>${pencil('go(4)','Mijn dag '+icon('arrow'))}</div>
-    <div class="panel homeStats">${homeSummary()}</div>`
+    <div class="panel homeStats">${homeSummary()}</div>${energieLink(today())}`
 }
 const plainSearch=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').trim()
 function browse(){

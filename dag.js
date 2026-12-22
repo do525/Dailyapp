@@ -15,7 +15,7 @@ function homeSummary(){
 function dayPage(){
   const w=week(day),tasks=tasksOn(day),habits=habitsOn(day),j=logDay(day)
   const top=heading('Mijn dag',add('Taak','editTask()'),fmt(day,true))+
-    tabs(['Dagplanning','Kalender','Gewoontes','Dagboek','Weekoverzicht'])
+    tabs(['Dagplanning','Kalender','Gewoontes','Dagboek','Weekoverzicht','Calorieën'])
   if(tab===1)return top+monthCalendar()
   return top+
     `<div class="row section"><div class="buttons"><input aria-label="Kies dag" type="date" value="${day}" min="1900-01-01" max="9999-12-31" onchange="if(this.value){day=this.value;render()}">${pencil("day=today();render()","Vandaag")}</div>${weekNav(day,'day')}</div>
@@ -31,7 +31,7 @@ function dayPage(){
       ${day===today()?overdue():''}
       </div>
       <div class="panel"><div class="row"><h2>Gewoontes</h2>${pencil('editHabit()','+ Nieuwe')}</div>${habitList(habits,false)}</div></div>
-      <div class="stack"><div class="panel"><div class="row"><h2>Maaltijden</h2>${pencil("go(3,1,day)","Weekmenu "+icon('arrow'))}</div>
+      <div class="stack">${energieLink(day)}<div class="panel"><div class="row"><h2>Maaltijden</h2>${pencil("go(3,1,day)","Weekmenu "+icon('arrow'))}</div>
       ${slots.map((_,s)=>mealRow(day,s)).join('')}</div>
       <div class="panel"><div class="row"><h2>Dagboek</h2>${pencil('tab=3;render()','Openen')}</div>
       <p>${esc(j.mood||'Nog geen stemming')} · ${j.sleep!=null?esc(j.sleep)+' uur slaap':'Slaap invullen'}</p>${waterRow(j)}
@@ -40,7 +40,7 @@ function dayPage(){
       ()=>`<div class="panel"><div class="row"><h2>Hoe gaat het?</h2>${pencil('journalForm()','Invullen')}</div>
       ${waterRow(j)}<div class="line">Stemming<b>${esc(j.mood||'–')}</b></div><div class="line">Slaap<b>${j.sleep!=null?esc(j.sleep)+' uur':'–'}</b></div>
       <h3 class="section">Notities</h3><p class="pre">${esc(j.notes||'Nog geen notitie voor deze dag.')}</p></div>`,
-      ()=>summary(w)][tab>1?tab-1:0]()
+      ()=>summary(w)+energieWeek(w),()=>energiePagina(day)][tab>1?tab-1:0]()
 }
 function shiftMonth(delta){
   const d=asDate(day)
