@@ -6,10 +6,10 @@ function foodPic(x){
   const id=recipeIds.get(x.name)??-1
   if(id>=27){
     const tile=id-27
-    return `<div class="food" role="img" aria-label="Illustratie van ${esc(x.name)}" style="--image:url(recepten-${Math.floor(tile/16)}.png);--size:400%;--x:${tile%4*100/3}%;--y:${Math.floor(tile%16/4)*100/3}%"></div>`
+    return `<div class="food" role="img" aria-label="Illustratie van ${esc(x.name)}" style="--image:url(recepten-${Math.floor(tile/16)}.webp);--size:400%;--x:${tile%4*100/3}%;--y:${Math.floor(tile%16/4)*100/3}%"></div>`
   }
   if(id<0)return `<svg class="food custom" viewBox="0 0 360 260">${drawings[2]}</svg>`
-  return `<div class="food" role="img" aria-label="Illustratie van ${esc(x.name)}" style="--image:url(gerechten-${Math.floor(id/9)}.png);--x:${id%3*50}%;--y:${Math.floor(id%9/3)*50}%"></div>`
+  return `<div class="food" role="img" aria-label="Illustratie van ${esc(x.name)}" style="--image:url(gerechten-${Math.floor(id/9)}.webp);--x:${id%3*50}%;--y:${Math.floor(id%9/3)*50}%"></div>`
 }
 function kitchenPage(){
   const blockedCount=data.recipes.filter(blocked).length
