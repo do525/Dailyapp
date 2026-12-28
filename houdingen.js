@@ -22,20 +22,51 @@ const poses=[
   [157,68,143,112,179,128,193,164,193,63,233,59,126,140,99,162,145,93,167,61],
   [160,65,160,107,197,135,219,165,199,47,215,21,145,137,139,165,121,47,105,21]
 ]
+// Elk lokaal WebP-bestand bevat drie kolommen en vier rijen. De beeldnummers
+// staan los van de opgeslagen schema’s en de zelf toegevoegde toestellen.
+function sportFoto(n,naam,id=null){
+  const blad=Math.floor(n/12),vak=n%12
+  const extra=id===null?'aria-hidden="true"':`role="img" aria-label="${esc(naam)}"`
+  const bijFout=id===null?'this.parentElement.remove()':`this.parentElement.outerHTML=sportSchets(${id})`
+  return `<span class="sportFoto${id===null?'':' pose'}" ${extra}><img alt="" loading="lazy" decoding="async" src="sportfoto-${blad}.webp" style="left:${-100*(vak%3)}%;top:${-100*Math.floor(vak/3)}%" onerror="${bijFout}"></span>`
+}
 function pose(i){
+  const m=moves[i]
+  if(i>=eigenStart)return sportFoto(228+soortenToestel.indexOf(m.material),m.material,i)
+  // De laatste twee vakken van blad 19 hebben een duidelijkere uitsnede.
+  const beeld=i===74?238:i===109?239:i
+  return i<204?sportFoto(beeld,m.name,i):sportSchets(i)
+}
+let illustratieNummer=0
+function sportSchets(i){
+  if(i>=eigenStart)return eigenBeeld(i)
   const [x,y,h,k,a,b,c,d,e,f,g,j,l,m,n,o,p,q,r,s]=poses[i]
   const art=moves[i].art||{}
   const front=art.front||[6,7,8,9,17,19,20,21,24,25,27,29,43].includes(i),floor=art.floor||i>=10&&i<=14||[3,22,26,30,32,33,34,35,36,37,40,41,42].includes(i)
   const head=art.head||extraHeads[i]||({3:[65,150],10:[235,114],11:[210,92],12:[80,150],13:[92,88],14:[65,150]})[i]||[x+(front?0:i===5?13:i===0?10:4),y-23]
   const [X,Y]=head
-  const skin=['#bb6846','#f2ae7b','#8f4e3b'][i%3],top=['#6c4ac1','#247768','#ee6939','#3363b1'][i%4],ink='#202844'
+  const [skin,schaduw]=[['#e79b68','#a94e37'],['#ffbd91','#c97856'],['#b9694c','#783834'],['#95533f','#60302c']][i%4]
+  const ink='#19213f',uid='sport'+(++illustratieNummer)
+  const [licht,donker,muur,zon]=[['#9a77ff','#5832b4','#b9acfc','#fff0e3'],['#0dccbe','#047780','#8dd3ec','#fff6cb'],['#ff8065','#c33561','#f7a9ac','#ffedb9'],['#529cff','#2745b2','#8aaaf2','#ffe9cc'],['#ffad38','#cb4a2d','#c5a9ee','#ffe2ab']][i%5]
+  const top='url(#'+uid+'shirt)'
   const line=(color,w,...v)=>`<polyline points="${v.join(' ')}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
   const dot=(cx,cy,r,fill)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`
-  const leg=(u,v,U,V,back)=>line(back?'#404766':ink,16,h+(front?(back?-7:7):0),k,u,v)+line(back?'#404766':ink,12,u,v,U,V)+
-    line('#fffefa',10,U,V,U+(front&&back?-10:11),V+(i===2||art.toes?12:2))+line(ink,3,U-3,V+5,U+(front&&back?-13:14),V+(i===2||art.toes?17:7))
+  const leg=(u,v,U,V,back)=>{
+    const side=front&&back?-1:1,hip=h+(front?(back?-7:7):0)
+    const color=back?'#303453':'#202641'
+    const slope=i===2||art.toes?38:V<130&&!front?-48:0
+    return line(color,14,hip,k,u,v)+line(color,11,u,v,U,V)+
+      line(back?'#424b72':'#333f6a',18,hip,k,hip+(u-hip)*.6,k+(v-k)*.6)+
+      line(licht,2,hip,k-5,hip+(u-hip)*.6,k+(v-k)*.6-5)+
+      line('#ffffff26',3,u-2,v+2,(u+U)/2-2,(v+V)/2)+
+      `<g transform="translate(${U} ${V}) scale(${side} 1) rotate(${slope})"><path d="M-5-4 5-4 8 0 16 3Q19 4 17 8H-6Z" fill="#fff"/><path d="M-6 7H17" stroke="${ink}" stroke-width="2.7"/><path d="M-3 1 4 4 10 2" stroke="${donker}" fill="none" stroke-width="2.3"/></g>`
+  }
   const arm=(u,v,U,V,back)=>{
     let sx=x+(front?(back?-14:14):0)
-    return line(skin,10,sx,y,u,v,U,V)+line(top,15,sx,y,(sx+u)/2,(y+v)/2)+dot(U,V,6,skin)
+    const tone=back?schaduw:skin
+    return line(tone,12,sx,y,u,v)+line(tone,9,u,v,U,V)+line(tone,11,u,v,u+(U-u)*.45,v+(V-v)*.45)+
+      line(donker,16,sx,y,(sx+u)/2,(y+v)/2)+line(licht,2,sx,y-4,(sx+u)/2,(y+v)/2-4)+
+      (!back?line(ink,10,U*.83+u*.17,V*.83+v*.17,U*.79+u*.21,V*.79+v*.21):'')+dot(U,V,5.7,tone)
   }
   const wall=art.wall||i===2||i===5?line('#9194b7',5,226,23,226,171):i===4?line('#9194b7',5,98,16,98,171):''
   const chair=art.chair?line('#a3745c',8,h-25,front?120:63,h-25,168)+line('#a3745c',8,h-25,120,h+35,120,h+35,168):
@@ -46,17 +77,39 @@ function pose(i){
     17:line('#7361ac',4,64,137,108,137)+line('#7361ac',4,98,127,108,137,98,147),
     2:line('#7361ac',4,104,151,104,119)+line('#7361ac',4,96,128,104,119,112,128)})[i]||''
   const backView=i===6
-  const machine=moves[i].machine?tekenToestel(i,line,dot):null
-  return `<svg class="pose" role="img" aria-label="${esc(moves[i].name)}" viewBox="0 0 320 190" style="background:${['#ede9ff','#e1f3eb','#ffeadc','#e3edff'][i%4]}">
-    <circle cx="160" cy="99" r="85" fill="#ffffff" opacity=".42"/>
-    <ellipse cx="160" cy="172" rx="120" ry="7" fill="#192645" opacity=".10"/>
+  const machine=art.beeld?nieuwToestel(i,line,dot):moves[i].machine?tekenToestel(i,line,dot):null
+  const angle=Math.atan2(X-x,y-Y)*180/Math.PI
+  const torso=Math.atan2(x-h,k-y)*180/Math.PI,L=Math.hypot(x-h,k-y)
+  return `<svg class="pose" role="img" aria-label="${esc(moves[i].name)}" viewBox="0 0 320 190">
+    <defs>
+    <linearGradient id="${uid}sky" x2=".28" y2="1"><stop stop-color="${muur}"/><stop offset="1" stop-color="${zon}"/></linearGradient>
+    <linearGradient id="${uid}shirt" x2=".85" y2=".6"><stop stop-color="${licht}"/><stop offset="1" stop-color="${donker}"/></linearGradient>
+    </defs>
+    <rect width="320" height="190" fill="url(#${uid}sky)"/>
+    <circle cx="81" cy="55" r="31" fill="#fff" opacity=".65"/>
+    <path d="M0 94 40 77 91 103 162 62 199 79 247 45 320 78V154H0Z" fill="${muur}" opacity=".55"/>
+    <path d="M0 75 82 117 117 109 209 121 320 75V151H0Z" fill="#54619d" opacity=".19"/>
+    <path d="M0 0H320V151H0ZM27 0V139H290V0Z" fill="#ffffff" fill-rule="evenodd" opacity=".26"/>
+    <path d="M83 0V140M233 0V140M28 0V140H291V0" fill="none" stroke="white" opacity=".56" stroke-width="4"/>
+    <path d="M0 149H320V190H0Z" fill="#edf1ff" opacity=".68"/>
+    <path d="M0 178 79 149M320 178 241 149M0 160H320" fill="none" stroke="#fff" opacity=".75"/>
+    <ellipse cx="160" cy="173" rx="120" ry="6" fill="#192645" opacity=".19"/>
     ${floor?line('#8e85bc',7,36,172,278,172):''}${wall}${chair}${machine?.achter||''}
     ${i===23?'<rect x="163" y="140" width="90" height="32" rx="5" fill="#7588ad"/>':i===24?line('#9194b7',5,79,24,79,171):''}
     ${leg(l,m,n,o,true)}${arm(p,q,r,s,true)}
-    ${line(skin,12,x,y,X,Y)}
-    ${line(top,30,x,y,h,k-3)}${line(top,front?40:32,x,y+3,x,y+4)}
-    ${leg(a,b,c,d,false)}${line(ink,18,h,k,h,k+1)}${arm(e,f,g,j,false)}
-    ${dot(X,Y-2,14,ink)}${i%2===0?dot(X-10,Y-12,7,ink):''}
-    ${backView?'':`<g transform="rotate(${[3,12,14].includes(i)?-75:i===10||i===11?42:0} ${X} ${Y})">${dot(X+(front?0:4),Y+2,11,skin)}${dot(X+6,Y+1,1.3,ink)}${front?dot(X-5,Y+1,1.3,ink):dot(X-5,Y-5,7,ink)}</g>`}
+    ${line(schaduw,12,x,y,X,Y)}
+    <g transform="translate(${x} ${y}) rotate(${torso}) scale(${front?1.26:1} ${L/46})">
+    <path d="M-14-4Q-9-8-6-7Q0-1 6-7Q17-6 17 6Q14 25 14 43Q0 47-15 43Q-11 24-16 13Z" fill="${top}"/>
+    <path d="M-14 3Q-6 19-9 37L10 34-1 43H-15Z" fill="${donker}" opacity=".7"/>
+    <path d="M4 5H12L10 8H3Z" fill="white" opacity=".9"/></g>
+    ${line(ink,20,h-4,k,h+4,k)}${leg(a,b,c,d,false)}${arm(e,f,g,j,false)}
+    <g transform="translate(${X} ${Y}) rotate(${front?0:angle})">
+    ${i%2===0?dot(-9,-10,7,ink):''}
+    ${dot(0,-2,13,ink)}
+    ${backView?'':`<path fill="${skin}" d="M-9-5Q-4-12 9-7L11 1${front?'':' 14 4 11 5'}Q10 14 3 13Q-7 12-10 4Z"/>
+    <path d="M-12 3Q-14-14-2-15Q10-17 13-7Q6-3-3-6L-7 3Z" fill="${ink}"/>
+    ${dot(-8,3,3,skin)}${dot(7,1,1.25,ink)}${front?dot(-3,1,1.25,ink):''}
+    <path d="M5-2 8-2M4 8Q6 9 8 7" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>`}
+    <path d="M-11-6Q-5-15 5-12" stroke="#ffffff47" stroke-width="2" fill="none"/></g>
     ${props}${gear(i,[g,j],[r,s],line)}${art.band?line('#dd4671',art.band.length===4?7:4,...art.band):''}${machine?.voor||''}</svg>`
 }

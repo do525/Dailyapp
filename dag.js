@@ -3,6 +3,58 @@ const tasksOn=d=>data.tasks.filter(x=>x.date===d||x.date<d&&(x.repeat==='Dagelij
   .sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))
 const habitsOn=d=>data.habits.filter(x=>x.date<=d)
 const logDay=d=>data.journal[d]||{}
+function start(){
+  const d=today(),date=fmt(d,true),tasks=tasksOn(d),finished=tasks.filter(x=>x.done.includes(d)).length
+  const energy=energieTotaal([d])
+  const count=tasks.length?`${finished} van ${tasks.length} ${tasks.length===1?'taak':'taken'} klaar`:'Mijn dag bekijken'
+  const kcal=(name,n,estimated)=>`<span><small>${name}</small><b>${n==null?'—':(estimated?'± ':'')+n.toLocaleString('nl-NL')} <em>kcal</em></b></span>`
+  return `<div class="glassBody">
+    <div class="clockPanel">
+      <h1><time id="homeClock"></time></h1>
+      <button class="homeDate" onclick="todayOverview()" aria-label="Overzicht van ${date}">${date.charAt(0).toUpperCase()+date.slice(1)}</button>
+      <button class="taskPill" onclick="go(4)"><i style="--pct:${tasks.length?100*finished/tasks.length:0}%"></i>${count}${icon('next')}</button>
+    </div>
+    <div class="homeInfo">
+      <button id="nextUp" class="frost"></button>
+      <button class="frost kcalLink" onclick="go(4,5)">
+        ${kcal('Gegeten',energy.gegeten,energy.etenGeschat)}
+        ${kcal('Actief verbrand',energy.actief,energy.sportGeschat)}
+        ${energy.ontbreekt?`<small>${energy.ontbreekt} ${energy.ontbreekt===1?'training':'trainingen'} zonder kcal</small>`:''}
+      </button>
+    </div>
+  </div>`
+}
+function todayOverview(){
+  modal('Vandaag',`<div class="homeStats">${homeSummary()}</div>${energieLink(today())}`)
+}
+function nextToday(d,time){
+  const tasks=tasksOn(d),open=tasks.filter(x=>!x.done.includes(d))
+  const task=open.find(x=>x.time>=time)||open.find(x=>!x.time)||open[0]
+  if(task){
+    const when=!task.time?'Vandaag':(task.time===time?'Nu':task.time>time?'Hierna':'Nog open')+' · '+task.time
+    const training=task.ids||sportsList.includes(sportNaam(task.name))
+    return [training?'run':'Mijn dag',when,task.name,()=>go(4)]
+  }
+  for(let s=0;s<slots.length;s++){
+    const meal=planned(d,s)
+    if(!meal)continue
+    const recipe=data.recipes[meal.id]
+    if(!data.consumed.some(x=>x.date===d&&x.name===recipe.name&&x.group===slots[s]))
+      return ['Koken',slots[s]+' · '+recipe.min+' min',recipe.name,()=>readRecipe(meal.id,meal.n,d,s)]
+  }
+  return ['Mijn dag',tasks.length?'Alle taken klaar':'Vandaag','Taak plannen',()=>editTask(-1,{date:d})]
+}
+function updateHomeClock(){
+  const clock=$('#homeClock')
+  if(!clock)return
+  const now=new Date(),time=[now.getHours(),now.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':')
+  if(clock.dateTime===time)return
+  clock.dateTime=time
+  clock.textContent=time
+  const [symbol,when,name,action]=nextToday(iso(now),time),next=$('#nextUp')
+  next.innerHTML=`<span class="eventIcon">${icon(symbol)}</span><span><small>${esc(when)}</small><b>${esc(name)}</b></span>${icon('open')}`
+  next.onclick=action
+}
 function homeSummary(){
   const d=today(),tasks=tasksOn(d),meals=slots.filter((_,s)=>planned(d,s))
   return [

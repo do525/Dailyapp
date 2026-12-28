@@ -38,7 +38,7 @@ function trainingGear(x){
 }
 function moveInfo(i){
   const m=equipment(i)
-  if(moves[i].machine)return `<p class="materialTag">${m}</p><p class="machineFocus">${moves[i].spieren}</p><p class="notice"><b>Instellen</b><br>${moves[i].setup}</p>`
+  if(moves[i].machine)return `<p class="materialTag">${m}</p><p class="machineFocus">${moves[i].spieren}</p><p class="notice"><b>Instellen</b><br>${esc(moves[i].setup)||'Volg de instructies van het toestel.'}</p>`
   return `<p class="materialTag">${m}</p>${m==='Elastiek'?'<p class="notice">Gebruik een onbeschadigde band met lichte weerstand. Controleer je grip en houd de band uit de buurt van je gezicht.</p>':''}`
 }
 function weekChart(values){
@@ -49,27 +49,30 @@ function sportPage(){
   return heading('Sport',add('Training loggen','logSport()'))+tabs(['Oefeningen','Trainingsschema’s','Sport bijhouden','Voortgang'])+
     (session?`<button class="primary section" onclick="showSession()">Verder met ${esc(session.name)}</button>`:'')+
     (training?locatieKnoppen(sportLocatie):'')+
-    (training&&sportLocatie==='Sportschool'?'<p class="machineHint">Begin met lichte weerstand. Volg de instructies op het apparaat en vraag bij twijfel een begeleider om hulp.</p>':'')+
+    (training&&sportLocatie==='Sportschool'?gymBalk():'')+
     (tab===0?library(true):tab===1?schemaOverzicht():tab===2?sportenKiezen():voortgangSport())
 }
 function schemaOverzicht(){
   return `<div class="row section"><h2>Mijn schema’s</h2>${add('Schema maken','editRoutine()')}</div>
-    <div class="grid two">${routines().map((x,i)=>trainingLocatie(x.ids)!==sportLocatie?'':`<div class="panel"><div class="row"><h3>${esc(x.name)}</h3>${i>=presets.length?pencil('editRoutine('+(i-presets.length)+')'):''}</div>
+    <div class="schemaFilters"><input type="search" id="schemaZoek" aria-label="Zoek een schema" placeholder="Zoek schema, oefening of materiaal" oninput="filterSchemas()"><select aria-label="Soort schema" id="schemaSoort" onchange="filterSchemas()"><option value="">Alle schema’s</option><option value="eigen">Zelf gemaakt</option><option value="kort">Maximaal 3 oefeningen</option><option value="lang">4 oefeningen of meer</option></select></div>
+    <small id="schemaAantal" aria-live="polite"></small>
+    <div class="grid two" id="schemaLijst">${routines().map((x,i)=>trainingLocatie(x.ids)!==sportLocatie?'':`<div class="panel" data-routine="${i}"><div class="row"><h3>${esc(x.name)}</h3>${i>=presets.length?pencil('editRoutine('+(i-presets.length)+')'):''}</div>
     <small class="materialTag">${x.ids.length} ${x.ids.length===1?'oefening':'oefeningen'} · ${trainingGear(x)}</small>
-    <div class="miniPoses">${x.ids.slice(0,4).map(pose).join('')}</div><p>${x.ids.map(id=>moves[id].name).join(' · ')}</p><div class="buttons section"><button class="primary" onclick="beginRoutine(${i})">Start training</button><button onclick="schedule(${i})">${icon('Mijn dag')} Plan</button></div></div>`).join('')}</div>`
+    <div class="miniPoses">${x.ids.slice(0,4).map(pose).join('')}</div><p>${x.ids.map(id=>esc(moves[id].name)).join(' · ')}</p><div class="buttons section"><button class="primary" onclick="beginRoutine(${i})">Start training</button><button onclick="schedule(${i})">${icon('Mijn dag')} Plan</button></div></div>`).join('')}</div>`
 }
 function exercise(i){
   const x=moves[i],last=data.sport.filter(y=>y.name===x.name).sort((a,b)=>b.date.localeCompare(a.date))[0]
-  modal(x.name,`${pose(i)}${moveInfo(i)}<h3 class="section">${x.group} · ${x.reps}</h3><p>${x.steps}</p>
-  ${last?`<p class="notice">Vorige keer · ${fmt(last.date)} · ${last.min} min ${esc(last.details)}</p>`:''}
-  <div class="buttons section"><button class="primary" onclick="logSport(-1,${i})">Training loggen</button><button onclick="schedule(-1,${i})">Inplannen</button><button onclick="timer('Rust',45)">${icon('clock')} 45 sec rust</button></div>`)
+  modal(x.name,`${i>=eigenStart?pencil('eigenOefening('+i+')','Toestel aanpassen'):''}${pose(i)}${moveInfo(i)}<h3 class="section">${x.group} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>
+  ${vorigeSets(i)||(last?`<p class="notice">Vorige keer · ${fmt(last.date)} · ${last.min} min ${esc(last.details)}</p>`:'')}
+  <div class="buttons section"><button class="primary" onclick="logSport(-1,${i})">Training loggen</button><button onclick="startTraining({name:moves[${i}].name,ids:[${i}]})">Start training</button><button onclick="schedule(-1,${i})">Inplannen</button><button onclick="timer('Rust',45)">${icon('clock')} 45 sec rust</button></div>${alternatieven(i,false)}`)
 }
 function editRoutine(i=-1){
   const x=data.routines[i]||{ids:[]}
+  let gekozen=x.ids.slice()
   form('Eigen schema · '+sportLocatie,nameField('Naam schema',x.name)+'<h3>Kies oefeningen</h3>'+
-    '<label>Zoek op naam, spiergroep of materiaal<input type="search" id="routineSearch"></label><small id="routineCount" aria-live="polite"></small>'+
-    moves.map((m,id)=>trainingLocatie([id])!==sportLocatie&&!x.ids.includes(id)?'':`<label class="check routineChoice"><input type="checkbox" name="moves" value="${id}" ${x.ids.includes(id)?'checked':''}>${pose(id)}<div>${m.name}<br><small>${m.group} · ${equipment(id)} · ${m.reps}</small></div></label>`).join(''),(y,f)=>{
-    let ids=new FormData(f).getAll('moves').map(Number)
+    '<label>Zoek op naam, spiergroep of materiaal<input type="search" id="routineSearch"></label><div id="volgorde"></div><small id="routineCount" aria-live="polite"></small>'+
+    moves.map((m,id)=>trainingLocatie([id])!==sportLocatie&&!x.ids.includes(id)?'':`<label class="check routineChoice"><input type="checkbox" name="moves" value="${id}" ${x.ids.includes(id)?'checked':''}>${pose(id)}<div>${esc(m.name)}<br><small>${m.group} · ${equipment(id)} · ${esc(m.reps)}</small></div></label>`).join(''),(y,f)=>{
+    const ids=gekozen.slice()
     if(!ids.length)return alert('Kies minstens één oefening.')
     data.routines[i<0?data.routines.length:i]={name:y.name,ids};save()
   },i<0?null:()=>{data.routines.splice(i,1);save()})
@@ -78,13 +81,25 @@ function editRoutine(i=-1){
     let count=0,checked=0
     for(const row of document.querySelectorAll('.routineChoice')){
       const input=row.querySelector('input')
-      row.hidden=!plainSearch(row.textContent+' '+(moves[input.value].spieren||'')).includes(term)
+      row.hidden=(!input.checked&&!beschikbaar(+input.value))||!plainSearch(row.textContent+' '+zoekSpieren(moves[input.value])).includes(term)
       if(!row.hidden)count++
       if(input.checked)checked++
     }
     $('#routineCount').textContent=count+' gevonden · '+checked+' geselecteerd'
+    $('#volgorde').innerHTML=gekozen.map((id,j)=>`<div class="line"><small>${j+1}. ${esc(moves[id].name)}</small><div class="reorder"><button type="button" aria-label="${esc(moves[id].name)} omhoog" data-up="${j}" ${j?'':'disabled'}>↑</button><button type="button" aria-label="${esc(moves[id].name)} omlaag" data-down="${j}" ${j<gekozen.length-1?'':'disabled'}>↓</button></div></div>`).join('')
   }
-  $('#form').oninput=refresh
+  $('#volgorde').onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b)return
+    const idx=+(b.dataset.up??b.dataset.down)
+    gekozen.splice(idx+(b.dataset.up===undefined?1:-1),0,gekozen.splice(idx,1)[0])
+    refresh()
+  }
+  $('#form').oninput=e=>{
+    const t=e.target
+    if(t.name==='moves')gekozen=t.checked?[...gekozen,+t.value]:gekozen.filter(id=>id!==+t.value)
+    refresh()
+  }
   refresh()
 }
 function schedule(i,id){
@@ -94,22 +109,25 @@ function schedule(i,id){
 function beginRoutine(i){startTraining(routines()[i])}
 function startTraining(x,task=null){
   if(session&&!confirm('Huidige training stoppen en opnieuw beginnen?'))return
-  session={name:x.name,ids:x.ids,task,k:0,at:Date.now(),elapsed:0,rest:0,restSeconds:45,log:[]}
+  session={name:x.name,ids:x.ids.slice(),series:x.ids.map(id=>({id,sets:[]})),task,k:0,at:Date.now(),elapsed:0,rest:0,restSeconds:45,log:[]}
   showSession()
 }
 function elapsed(){return session.elapsed+(session.at?Date.now()-session.at:0)}
 function showSession(){
   const {name,ids,k,at}=session,x=moves[ids[k]]
   modal(name,`<div class="row"><b>Oefening ${k+1} van ${ids.length}</b><button onclick="pauseTraining()"><span id="elapsed"></span> ${at?'Pauze':'Hervat'}</button></div>
-    ${progress(k+1,ids.length)}${pose(ids[k])}${moveInfo(ids[k])}<h3 class="section">${x.name} · ${x.reps}</h3><p>${x.steps}</p>
+    ${progress(k+1,ids.length)}${pose(ids[k])}${moveInfo(ids[k])}<h3 class="section">${esc(x.name)} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>
+    ${vorigeSets(ids[k])}${alternatieven(ids[k],true)}${setVelden(session.series[k],k)}
     <label>Uitgevoerd<input id="actual" maxlength="70" value="${esc(session.log[k]??x.reps)}" oninput="session.log[session.k]=this.value"></label>
     <div class="buttons restRow"><button onclick="session.rest=session.rest?0:elapsed()+session.restSeconds*1000;updateSession()" id="rest"></button>
     <select aria-label="Rusttijd" onchange="session.restSeconds=+this.value;session.rest=0;updateSession()">${[15,30,45,60,90,120].map(s=>`<option value="${s}" ${s===session.restSeconds?'selected':''}>${s} sec</option>`).join('')}</select></div>
     <div class="buttons">
     ${k?'<button onclick="session.k--;showSession()">Vorige</button>':''}
     <button class="primary" onclick="nextExercise()">${k+1===ids.length?'Afronden':'Volgende'} ${icon('arrow')}</button>
-    <button class="danger" onclick="if(confirm('Training stoppen?')){session=null;closeBox();render()}">Stop</button></div>`)
+    <button class="danger" onclick="if(confirm('Training stoppen?')){session=null;delete data.trainingConcept;save()}">Stop</button></div>`)
   updateSession()
+  verbindSets(session.series)
+  onthoudTraining()
 }
 function updateSession(){
   if(!session)return
@@ -123,10 +141,12 @@ function pauseTraining(){
   showSession()
 }
 function nextExercise(){
+  if(!controleerSets())return
   session.log[session.k]=$('#actual').value
   if(session.k+1<session.ids.length){session.k++;session.rest=0;showSession()}
   else{
     session.elapsed=elapsed();session.at=null
+    onthoudTraining()
     logSport(-1,null,session)
   }
 }
@@ -134,6 +154,7 @@ box.addEventListener('cancel',()=>{if($('#elapsed')&&session?.at){session.elapse
 box.addEventListener('close',()=>{
   if(session&&!box.open){
     if(session.at){session.elapsed=elapsed();session.at=null}
+    onthoudTraining()
     if(page===2)render()
   }
 })

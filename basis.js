@@ -6,6 +6,9 @@ const icons={
   Geldzaken:'M21 8H5a2 2 0 010-4h13v4M3 6v12q0 2 2 2h16V8M21 12h-6v4h6',
   Sport:'M2 10v4m3-8v12m3-10v8m0-4h8m0-4v8m3-10v12m3-8v4',
   Koken:'M5 15a5 5 0 012-10q5-7 10 0a5 5 0 012 10v6H5z M5 17h14',
+  Calorieën:'M12 2c1 4-5 5-3 10-2-1-3-3-3-4-7 10 1 15 6 14 8 0 12-10 0-20ZM12 14c-4 4-2 7 0 8 3-1 5-4 0-8Z',
+  run:'M14 4a1.8 1.8 0 1 0 3.6 0A1.8 1.8 0 1 0 14 4M6 10l3-3 5 1-3 6 4 2v6m-4-8-3 4H3m11-10 3 4h4',
+  open:'M6 18 18 6m-12 0h12v12',
   'Mijn dag':'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4',
   plus:'M5 12h14M12 5v14', arrow:'M4 12h16m-6-6 6 6-6 6',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',
   settings:'M3 6h4m4 0h10M7 4h4v4H7zM3 17h10m4 0h4m-8-2h4v4h-4z',
@@ -30,6 +33,9 @@ function normalize(v){
   const fresh={version:2,library:1,money:[],sport:[],recipes:structuredClone(standaard),plan:{},shop:[],tasks:[],journal:{},habits:[],limits:{},goals:[],fixed:[],routines:[],minutes:120,people:2,stars:[],clocks:[]}
   fresh.recipeEdition=3
   fresh.consumed=[]
+  fresh.gym=[]
+  fresh.eigenOefeningen=[]
+  fresh.eigenGym=false
   fresh.bodyKg=null
   fresh.allergies=allergieKeuze(!!v)
   if(!v)return fresh
@@ -52,7 +58,9 @@ function verify(v){
   const ensure=b=>{if(!b)throw Error('Ongeldige back-up')}
   if(v.budget)ensure(validBudget(v.budget))
   ensure(validAllergies(v.allergies))
-  const str=s=>typeof s==='string',num=n=>Number.isSafeInteger(n)&&n>=0,ids=a=>Array.isArray(a)&&a.length&&a.every(i=>num(i)&&moves[i])
+  const str=s=>typeof s==='string',num=n=>Number.isSafeInteger(n)&&n>=0,ids=a=>Array.isArray(a)&&a.length&&a.every(i=>num(i)&&geldigeOefening(i,v))
+  ensure(Array.isArray(v.eigenOefeningen)&&v.eigenOefeningen.every(geldigeEigenOefening))
+  if(v.trainingConcept!=null)ensure(geldigConcept(v.trainingConcept,v))
   for(const k of ['money','sport','recipes','shop','tasks','habits','goals','fixed','routines'])ensure(Array.isArray(v[k])&&v[k].every(x=>x&&str(x.name)))
   for(const k of ['journal','limits','plan'])ensure(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k]))
   for(const x of v.recipes)ensure(str(x.items)&&str(x.steps)&&num(x.min)&&(!x.photo||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo)))
@@ -60,6 +68,7 @@ function verify(v){
   for(const x of v.money.concat(v.fixed))ensure(num(x.amount))
   ensure(v.bodyKg==null||Number.isFinite(v.bodyKg)&&v.bodyKg>0&&v.bodyKg<=700)
   ensure(Array.isArray(v.consumed))
+  ensure(Array.isArray(v.gym)&&v.gym.every(s=>str(s)&&gymStations.includes(s))&&typeof v.eigenGym==='boolean')
   for(const x of v.consumed){
     ensure(x&&str(x.name)&&dateOK(x.date)&&slots.includes(x.group)&&eetEenheden.includes(x.unit))
     ensure(Number.isFinite(x.rate)&&x.rate>=0&&x.rate<=100000&&Number.isFinite(x.amount)&&x.amount>0&&x.amount<=100000)
@@ -77,6 +86,7 @@ function verify(v){
     ensure(x.place==null||['Thuis','Sportschool'].includes(x.place))
     ensure(x.laps==null||(num(x.laps)&&x.laps>0&&Number.isFinite(x.pool)&&x.pool>0))
     ensure(x.score==null||str(x.score))
+    if(x.series!=null)ensure(Array.isArray(x.series)&&x.series.every(r=>geldigeSerie(r,v)))
   }
   for(const [k,x] of Object.entries(v.plan))ensure(dateOK(k.slice(0,10))&&/^\|[0-3]$/.test(k.slice(10))&&num(x.id)&&v.recipes[x.id]&&num(x.n)&&x.n>=1&&x.n<=20)
   for(const x of v.habits.concat(v.tasks))ensure(Array.isArray(x.done)&&x.done.every(dateOK)&&dateOK(x.date)&&(!x.ids||ids(x.ids)))
@@ -122,9 +132,15 @@ function go(i,t=0,d){
 function render(){
   if(!data)return
   document.body.dataset.page=page;document.title=names[page]+' · Dagritme'
-  $('nav').innerHTML=[0,4,3,2,1].map(i=>`<button class="${page===i?'active':''}" onclick="go(${i})">${icon(names[i])}${names[i]}</button>`).join('')
-  $('main').innerHTML=[start,moneyPage,sportPage,kitchenPage,dayPage][page]()
+  const nav=$('nav'),main=$('main')
+  // Eén navigatiebalk, ook wanneer hij onder de klok staat.
+  nav.className=page===0?'dock':''
+  nav.innerHTML=page===0?dockItems(true):[0,4,3,2,1].map(i=>`<button ${page===i?'class="active" aria-current="page"':''} onclick="go(${i})">${icon(names[i])}${names[i]}</button>`).join('')
+  main.innerHTML=[start,moneyPage,sportPage,kitchenPage,dayPage][page]()
+  if(page===0)main.append(nav)
+  else $('#backup').before(nav)
   if($('#results'))browse()
+  if($('#schemaLijst'))filterSchemas()
   tick()
 }
 function heading(title,btn='',subtitle=fmt(today(),true)){
@@ -146,14 +162,12 @@ function form(title,content,submit,remove,btn='Opslaan'){
   $('#form').onsubmit=e=>{e.preventDefault();submit(Object.fromEntries(new FormData(e.target)),e.target)}
   if(remove)$('#remove').onclick=()=>{if(confirm('Wil je dit verwijderen?'))remove()}
 }
-function start(){
-  const cards=[['Mijn dag','Planning en gewoontes','#ffe8a6'],['Koken','Recepten en boodschappen','#ffdac6'],['Sporten','Thuis, sportschool en logboek','#dedaff'],['Geldzaken','Budget en spaardoelen','#c2e9da']]
-  return `<div class="welcome"><div class="overline">${fmt(today(),true)}</div><h1>Wat wil je doen?</h1></div>
-    <div class="choices">${cards.map(([name,sub,color],i)=>`<button class="choice" style="--bg:${color}" onclick="go(${4-i})">
-    <svg viewBox="0 0 360 260" class="art" aria-hidden="true"><circle cx="180" cy="137" r="115" fill="white" opacity=".29"/><ellipse cx="180" cy="232" rx="101" ry="10" opacity=".07"/>${drawings[3-i]}</svg>
-    <div><h2>${name}${icon('arrow')}</h2><p>${sub}</p></div></button>`).join('')}</div>
-    <div class="row section"><h2>Vandaag</h2>${pencil('go(4)','Mijn dag '+icon('arrow'))}</div>
-    <div class="panel homeStats">${homeSummary()}</div>${energieLink(today())}`
+function dockItems(interactive){
+  return [4,3,2,1,5].map(i=>{
+    const name=names[i]||'Calorieën'
+    const label=`<span class="dockIcon d${i}">${icon(name)}</span>${name}`
+    return interactive?`<button onclick="go(${i===5?'4,5':i})">${label}</button>`:`<span>${label}</span>`
+  }).join('')
 }
 const plainSearch=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').trim()
 function browse(){
@@ -164,12 +178,13 @@ function browse(){
     const x=items[i]
     const g=sport?x.group:groupOf(x),star=data.stars.includes(page+'-'+i)
     if(sport&&equipmentFilter&&equipment(i)!==equipmentFilter)return ''
-    const tags=sport?[equipment(i),x.spieren||'']:foodTags(x)
+    if(sport&&!beschikbaar(i))return ''
+    const tags=sport?[equipment(i),x.spieren||'',x.station||'',x.alias||'']:foodTags(x)
     if((!sport&&blocked(x))||(filter!=='Alles'&&g!==filter&&!tags.includes(filter))||(favs&&!star)||(fast&&x.min>20)||!plainSearch([x.name,x.items,g,...tags].join(' ')).includes(plainSearch(query)))return ''
     n++
     return `<article class="card"><button class="openCard" onclick="${sport?'exercise':'readRecipe'}(${i})">
       ${sport?pose(i):foodPic(x)}
-      <div class="caption"><div class="meta">${esc(g)} <span>·</span> ${sport?x.reps:x.min+' min'}</div><h3>${esc(x.name)}</h3>${sport?`<small class="materialTag">${equipment(i)}</small>`:''}</div></button>
+      <div class="caption"><div class="meta">${esc(g)} <span>·</span> ${sport?esc(x.reps):x.min+' min'}</div><h3>${esc(x.name)}</h3>${sport?`<small class="materialTag">${equipment(i)}</small>`:''}</div></button>
       <button class="fav ${star?'liked':''}" aria-label="Favoriet ${esc(x.name)}" aria-pressed="${star}" onclick="starItem(${i})">${icon('heart',star)}</button></article>`
   }).join('')||empty('Geen resultaten. Kies een ander filter of wis je zoekterm.')
   $('#count').textContent=n+(sport?n===1?' oefening':' oefeningen':n===1?' recept':' recepten')
@@ -196,6 +211,7 @@ function timerDialog(name='Focus',min=25){
 }
 const clockText=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 function tick(){
+  if(page===0)updateHomeClock()
   const area=box.open?box:document.body
   const el=$('#clocks')
   if(!area.contains(el)||(!box.open&&el.parentElement!==document.body))area.append(el)

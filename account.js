@@ -29,7 +29,7 @@ const account=(()=>{
         <section class="intro">
           <div class="overline">Jouw Dagritme</div>
           <h1>Alles voor je dag<br>op één plek.</h1>
-          <div class="tiles">${[4,3,2,1].map(i=>`<div class="tile t${i}"><svg aria-hidden="true" viewBox="0 0 360 260">${drawings[i-1]}</svg>${names[i]}</div>`).join('')}</div>
+          <div class="dock">${dockItems(false)}</div>
         </section>
         <section class="panel access">
           <h2>${create?'Maak je account':recover?'Terugzetten uit back-up':'Welkom terug'}</h2>
@@ -101,6 +101,8 @@ const account=(()=>{
     const first=!data
     user=result
     data=user?user.value:normalize()
+    laadEigenOefeningen()
+    herstelTraining()
     if(user)delete user.value
     guestChanges=false
     closeBox()
@@ -115,7 +117,8 @@ const account=(()=>{
   }
   function status(){
     const text=!user?'Gast · tijdelijk':pending?'Opslaan…':dirty?'Niet opgeslagen':'Opgeslagen'
-    $('#backup').innerHTML=icon('settings')+'<span>Instellingen<small id="saveState" role="status">'+text+'</small></span>'
+    const initial=Array.from(user?.name?.trim()||'G')[0].toLocaleUpperCase('nl-NL')
+    $('#backup').innerHTML=icon('settings')+'<span>Instellingen<small id="saveState" role="status">'+text+'</small></span><b class="profile" aria-hidden="true">'+esc(initial)+'</b>'
     $('#backup').classList.toggle('danger',dirty)
     $('#backup').title='Instellingen en back-up · '+text
   }
@@ -198,6 +201,8 @@ const account=(()=>{
     value.allergies=combineAllergies(data.allergies,value.allergies)
     if(!confirm('De back-up vervangt je gegevens. Je huidige allergiefilters blijven actief en die van de back-up worden toegevoegd. Doorgaan?'))return
     data=value;session=null
+    laadEigenOefeningen()
+    herstelTraining()
     persist().then(ok=>{if(ok)notify('Je back-up is teruggezet.')})
     go(0)
   }

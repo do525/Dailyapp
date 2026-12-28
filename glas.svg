@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+ <linearGradient id="auA" x1="0" x2="1" y1=".22" y2=".6">
+ <stop stop-color="#13234d"/><stop offset=".31" stop-color="#343984"/><stop offset=".64" stop-color="#784dc2"/><stop offset="1" stop-color="#d7a8e7"/></linearGradient>
+ <linearGradient id="auB" x1=".1" y1=".88" x2=".95" y2=".28">
+ <stop stop-color="#3444ae"/><stop offset=".52" stop-color="#bd92ff"/><stop offset=".85" stop-color="#ffc0c1"/><stop offset="1" stop-color="#ffdea4"/></linearGradient>
+ <linearGradient id="auC" x1=".2" y1=".46" x2=".55" y2=".95">
+ <stop stop-color="#ecdbff"/><stop offset=".19" stop-color="#ab78ff"/><stop offset=".65" stop-color="#5147bb"/><stop offset="1" stop-color="#162267"/></linearGradient>
+ <linearGradient id="auD" x1=".1" y1=".55" x2=".95" y2=".98">
+ <stop stop-color="#71c8ff"/><stop offset=".45" stop-color="#646af4"/><stop offset=".66" stop-color="#273b99"/><stop offset="1" stop-color="#0e113d"/></linearGradient>
+ <linearGradient id="auE" x1=".34" y1="0" x2=".45" y2=".75">
+ <stop stop-color="#b4fbff"/><stop offset=".38" stop-color="#4f71e6"/><stop offset="1" stop-color="#121b58"/></linearGradient>
+ <radialGradient id="auF" cx=".23" cy=".35" r=".55"><stop stop-color="#16174f" stop-opacity=".85"/><stop offset="1" stop-color="#0c2450" stop-opacity="0"/></radialGradient>
+ <filter id="auSoft" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="25"/></filter>
+ <filter id="auGlow"><feGaussianBlur stdDeviation="6"/></filter>
+ <filter id="auNoise"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3"/></filter>
+</defs>
+<rect width="1000" height="560" fill="url(#auA)"/>
+<path d="M-70 360C300 630 540-150 1090 45V500H-40Z" fill="url(#auB)" filter="url(#auSoft)"/>
+<path d="M-150 508Q148 584 524 242T1150 134V450L-90 650Z" fill="url(#auB)"/>
+<path d="M-65 295C369 707 629-123 1080 190V655H-100" fill="url(#auC)"/>
+<path d="M-30 320C369 696 629-123 1080 190" fill="none" stroke="#fff4dd" stroke-width="8" opacity=".8" filter="url(#auGlow)"/>
+<path d="M-60 361C247 584 285 261 636 246S931 384 1060 230V590H-60Z" fill="url(#auD)" filter="url(#auGlow)"/>
+<path d="M-120 312C143 332 299 539 588 353T1113 291V561H-120Z" fill="url(#auD)"/>
+<path d="M-100 298C151 331 283 518 545 378S808 353 1110 314V650H-100Z" fill="url(#auE)"/>
+<path d="M742 575C784 315 940 455 1100 181V575Z" fill="url(#auE)" opacity=".8" filter="url(#auSoft)"/>
+<path d="M-41 353C302 505 263 565 680 396S851 420 1104 346V612H-60Z" fill="url(#auE)" opacity=".52"/>
+<rect width="1000" height="560" fill="url(#auF)"/>
+<rect width="1000" height="560" filter="url(#auNoise)" opacity=".09" style="mix-blend-mode:overlay"/>
+</svg>

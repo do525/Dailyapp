@@ -37,18 +37,12 @@ function sportOpDag(d){
   return data.sport.map((x,i)=>x.date===d?`<button class="line" onclick="logSport(${i})">
     ${icon('Sport')}<span>${esc(x.name)} · ${x.min} min<br><small>${esc([x.place,sportCijfers(x)].filter(Boolean).join(' · '))}</small></span>${icon('arrow')}</button>`:'').join('')
 }
-const sportTekeningen=[
-  '<circle cx="36" cy="27" r="5"/><path d="m8 31 16-9-9-7 6-5 12 12M4 37q5-6 10-1t10 0 10 0 10 0 10 0M4 45q5-6 10-1t10 0 10 0 10 0 10 0"/>',
-  '<circle cx="28" cy="28" r="22"/><path d="m28 18 10 7-4 11H22l-4-11z" fill="currentColor"/><path d="M28 18V8m10 17 10-4m-14 15 7 9m-19-9-7 9m3-20L8 21"/>',
-  '<circle cx="35" cy="9" r="4"/><path d="m14 21 7-6 10 3 6 8 10-1m-15-7-8 12 12 5 4 13M24 30l-7 10-11-3M5 26h8M3 32h7"/>',
-  '<ellipse cx="34" cy="20" rx="13" ry="17" transform="rotate(42 34 20)"/><path d="m20 23-3 15 15-5M8 48l10-11m9-23 13 13M24 21l9 9m0-19 10 10M23 27l16-16M29 30l14-14"/><circle cx="43" cy="43" r="6"/>'
-]
 function sportenKiezen(){
   const lijst=sportsList.map((naam,i)=>{
     const logs=data.sport.filter(x=>soortVan(x)===naam)
     const stats=logs.length?sportSamenvatting(logs):'Training toevoegen'
     return `<button class="sportPick" onclick="logSport(-1,null,null,${i})" aria-label="${naam}">
-      ${i<4?`<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sportTekeningen[i]}</svg>`:''}
+      ${sportFoto(204+i,naam)}
       <span><b>${naam}</b><small>${stats}</small></span>${icon('plus')}</button>`
   })
   return `<div class="row section"><h2>Kies je sport</h2>${pencil('logSport()','Andere sport')}</div>
@@ -57,10 +51,11 @@ function sportenKiezen(){
 }
 function logSport(i=-1,move=null,work=null,choice=null){
   const x=data.sport[i]||(
-    work?{name:work.name,min:Math.max(1,Math.round(elapsed()/60000)),kind:'Schema',place:trainingLocatie(work.ids),details:work.ids.map((id,j)=>moves[id].name+' '+work.log[j]).join(' · ')}:
+    work?{name:work.name,min:Math.max(1,Math.round(elapsed()/60000)),kind:'Schema',place:trainingLocatie(work.ids),details:work.ids.map((id,j)=>work.series[j].sets.length&&work.log[j]===moves[id].reps?'':moves[id].name+' '+work.log[j]).filter(Boolean).join(' · ')}:
     move!==null?{name:moves[move].name,kind:moves[move].group,place:trainingLocatie([move]),details:moves[move].reps}:
     choice!==null?{name:sportsList[choice],kind:sportsList[choice]}:{})
   const activity=x.kind||''
+  const series=structuredClone(x.series||work?.series||(move!==null?[{id:move,sets:[]}]:[]))
   form(choice===null?'Training loggen':activity+' bijhouden',
     field('Soort sport','kind',activity,'text','list="sportsList" maxlength="70" placeholder="Kies een sport of typ zelf"')+
     `<datalist id="sportsList">${sportsList.map(s=>`<option value="${s}"></option>`).join('')}</datalist>`+
@@ -75,7 +70,12 @@ function logSport(i=-1,move=null,work=null,choice=null){
     '<div id="matchFields" hidden>'+field('Uitslag (optioneel)','score',x.score,'text','maxlength="60" placeholder="Bijvoorbeeld 2–1 of 6–4, 6–3"')+'</div>'+
     '<output id="sportPreview" class="notice" hidden></output>'+
     sportEnergieVelden(x)+
+    series.map((r,j)=>setVelden(r,j,moves[r.id].name)).join('')+
     textarea('Sets, herhalingen, gewicht of notities','details',x.details),y=>{
+      const saved=bewaarSets(series)
+      if(!saved.every(r=>geldigeSerie(r)))return alert('Controleer de sets en gewichten.')
+      if(saved.length)y.series=saved
+      if(move!==null&&saved.length&&y.details===moves[move].reps)y.details=''
       y.name=y.name.trim()||sportNaam(y.kind)
       if(!y.name)return alert('Kies een sport of vul een activiteit in.')
       y.kind=sportNaam(y.kind)||(sportsList.includes(sportNaam(y.name))?sportNaam(y.name):'Overig')
@@ -99,12 +99,13 @@ function logSport(i=-1,move=null,work=null,choice=null){
       if(page===4)day=y.date
       if(work){
         if(work.task&&data.tasks.includes(work.task.x)&&!work.task.x.done.includes(work.task.d))work.task.x.done.push(work.task.d)
-        session=null
+        session=null;delete data.trainingConcept
       }
       sportFilter=''
       if(page===2&&tab===2)tab=3
       save('Training geregistreerd')
     },i<0?null:()=>{data.sport.splice(i,1);sportFilter='';save()})
+  verbindSets(series)
   const f=$('#form').elements
   let proposed=activity
   function update(){
@@ -142,7 +143,7 @@ function voortgangSport(){
   const km=sum(logs.map(x=>x.km||0)),laps=sum(logs.map(x=>x.laps||0))
   const rows=records.sort((a,b)=>b.date.localeCompare(a.date)).map(x=>{
     const parts=[fmt(x.date)+' '+x.date.slice(0,4),x.place,x.kind!==x.name?x.kind:'',sportCijfers(x)].filter(Boolean)
-    return `<div class="line"><div><b>${esc(x.name)}</b><br><small>${esc(parts.join(' · '))}</small>${x.details?`<br><small>${esc(x.details)}</small>`:''}</div><b>${x.min} min</b>${pencil('logSport('+all.indexOf(x)+')')}</div>`
+    return `<div class="line"><div><b>${esc(x.name)}</b><br><small>${esc(parts.join(' · '))}</small>${(x.series||[]).map(r=>`<br><small>${esc(moves[r.id].name)} · ${setsTekst(r.sets)}</small>`).join('')}${x.details?`<br><small>${esc(x.details)}</small>`:''}</div><b>${x.min} min</b>${pencil('logSport('+all.indexOf(x)+')')}</div>`
   }).join('')
   return `<div class="row section"><h2>Weekoverzicht</h2>${weekNav(sportDay,'sportDay')}</div>
     <select aria-label="Voortgang per sport" id="sportFilter" onchange="sportFilter=this.value;render()">${options.map(([k,label])=>`<option value="${esc(k)}" ${k===sportFilter?'selected':''}>${esc(label)}</option>`).join('')}</select>
