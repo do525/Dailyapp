@@ -57,6 +57,7 @@ function logSport(i=-1,move=null,work=null,choice=null){
   const activity=x.kind||''
   const series=structuredClone(x.series||work?.series||(move!==null?[{id:move,sets:[]}]:[]))
   form(choice===null?'Training loggen':activity+' bijhouden',
+    (choice!==null?foto.sport(choice):'')+
     field('Soort sport','kind',taal.tekst(activity),'text','list="sportsList" maxlength="70" placeholder="Kies een sport of typ zelf"')+
     `<datalist id="sportsList">${sportsList.map(s=>`<option value="${esc(taal.tekst(s))}"></option>`).join('')}</datalist>`+
     field('Activiteit','name',taal.tekst(x.name),'text','maxlength="95" placeholder="Bijvoorbeeld avondtraining"')+

@@ -36,10 +36,7 @@ function editRecipe(i=-1){
           current.querySelector('.primary').disabled=true
           const bitmap=await createImageBitmap(file)
           if(!box.open||current!==$('#form')){bitmap.close();return}
-          const canvas=document.createElement('canvas'),ratio=Math.min(1,600/Math.max(bitmap.width,bitmap.height))
-          canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio))
-          canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close()
-          y.photo=canvas.toDataURL('image/jpeg',.78)
+          try{y.photo=foto.upload(bitmap)}finally{bitmap.close()}
         }catch{current.querySelector('.primary').disabled=false;return alert('Kies een leesbare JPG, PNG of WebP.')}
       }
       if(y.kcal==='')delete y.kcal
@@ -76,7 +73,7 @@ function readRecipe(i,n=data.people,d=today(),slot){
   const x=data.recipes[i]
   if(blocked(x))return alert('Recept verborgen door je allergiefilter: '+hitText(allergyMatches(x)))
   const steps=cookSteps(x)
-  modal(x.name,`${foodPic(x)}<div class="row section"><b>${esc(groupOf(x))} · ${x.min} min</b>
+  modal(x.name,`${foto.recept(x)}<div class="row section"><b>${esc(groupOf(x))} · ${x.min} min</b>
     <button onclick="cookTimer()">${icon('clock')} Kooktimer</button></div>
     <div class="buttons"><button class="primary" onclick="plan('${d}',${i},undefined,+$('#portion').value)">${icon('Mijn dag')} Inplannen</button>
     <button onclick="addFood(${i},+$('#portion').value)">${icon('basket')} Naar lijst</button>${pencil('editRecipe('+i+')')}</div>

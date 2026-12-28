@@ -579,3 +579,38 @@ main .locationPicker button:hover{border-color:white}
 .originalText{margin:14px 0;color:var(--muted);font-size:14px}
 .originalText summary{cursor:pointer;color:var(--accent);font-weight:600}
 .originalText strong{font-size:17px;margin-bottom:8px}
+
+/* Kleine voorbeelden in de bibliotheek, één foto op volle resolutie in de details. */
+.locatieSet,.fotoDetail{position:relative}
+.fotoDetail{display:block;width:100%;overflow:hidden;border-radius:14px;background:var(--field);padding:0;cursor:zoom-in}
+.fotoDetail .fotoBron{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.fotoDetail .fotoBron.geladen{opacity:1}
+.fotoDetail .uploaded{max-height:46dvh;object-fit:cover}
+.fotoBadge{display:inline-flex;align-items:center;gap:6px;position:absolute;bottom:12px;right:12px;
+  padding:7px 10px;color:#fff;border:1px solid #fff6;border-radius:30px;font-size:13px;font-weight:650;
+  background:#10152dcc;backdrop-filter:blur(8px);line-height:1.25;box-shadow:0 2px 6px #0002}
+.fotoDetail:hover .fotoBadge,.locatieZoom:hover{background:#24294b;border-color:#fff}
+.locatieZoom{top:9px;bottom:auto;right:10px;cursor:zoom-in}
+.locatieZoom:not(:last-child){right:calc(50% + 17px)}
+.fotoVenster[open]{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);margin:0;
+  padding:0;width:100%;height:100%;max-width:none;max-height:100dvh;background:#090c1d;
+  border:0;border-radius:0;color:#fff;overflow:hidden}
+.fotoBalk{display:flex;align-items:center;gap:8px;background:#161c38;border-bottom:1px solid #ffffff2b;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+.fotoBalk div{min-width:0;margin-right:auto}
+.fotoBalk h2{font-size:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fotoBalk small{display:block;margin-top:3px;color:#c5cee8;font-size:13px}
+.fotoBalk button,.fotoBalk a{display:grid;place-items:center;flex:none;width:42px;height:42px;color:white;font-size:25px;
+  font-weight:400;padding:0;line-height:1;border-radius:50%;border:1px solid #ffffff30;background:#ffffff14}
+.fotoBalk button:hover,.fotoBalk a:hover{background:#ffffff33}
+.fotoVlak{display:flex;overflow:auto;overscroll-behavior:contain}
+.fotoVlak img{display:block;flex:none;margin:auto;width:auto;height:auto;max-height:100%;max-width:100%;cursor:zoom-in}
+.fotoVlak.ingezoomd img{max-width:none;max-height:none;cursor:zoom-out}
+@media(max-width:600px){
+  .fotoBalk{gap:5px;padding-inline:10px}
+  .fotoBalk h2{font-size:16px}
+  .fotoBalk small{font-size:11px}
+  .fotoBalk button,.fotoBalk a{width:37px;height:37px}
+  .locatieZoom{font-size:11px;padding:7px 8px;top:7px;right:7px;gap:4px}
+  .locatieZoom:not(:last-child){right:calc(50% + 12px)}
+}

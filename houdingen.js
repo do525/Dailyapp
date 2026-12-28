@@ -32,10 +32,8 @@ function sportFoto(n,naam,id=null){
 }
 function pose(i){
   const m=moves[i]
-  if(i>=eigenStart)return sportFoto(228+soortenToestel.indexOf(m.material),m.material,i)
-  // De laatste twee vakken van blad 19 hebben een duidelijkere uitsnede.
-  const beeld=i===74?238:i===109?239:i
-  return i<204?sportFoto(beeld,m.name,i):sportSchets(i)
+  if(i>=eigenStart)return sportFoto(foto.nummer(i),m.material,i)
+  return i<204?sportFoto(foto.nummer(i),m.name,i):sportSchets(i)
 }
 let illustratieNummer=0
 function sportSchets(i){

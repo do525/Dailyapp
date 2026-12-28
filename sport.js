@@ -24,12 +24,12 @@ function selectLocatie(place){
   render()
 }
 function locatieKnoppen(place,planning=false){
-  return `<div class="locationPicker" role="group" aria-label="Trainingslocatie">${['Thuis','Sportschool'].map((loc,i)=>{
+  return `<div class="locatieSet"><div class="locationPicker" role="group" aria-label="Trainingslocatie">${['Thuis','Sportschool'].map((loc,i)=>{
     const count=planning||tab===1?routines().filter(x=>trainingLocatie(x.ids)===loc).length+' schema’s':(i?gymVolgorde:thuisVolgorde).length+' oefeningen'
     return `<button aria-label="${loc}" aria-pressed="${loc===place}" onclick="${planning?'chooseWorkout':'selectLocatie'}('${loc}')">
       ${i?icon('Sport'):'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 11 12 3 22 11 M5 9v12h5v-7h4v7h5V9"/></svg>'}
       <span>${loc}<small>${count}</small></span></button>`
-  }).join('')}</div>`
+  }).join('')}</div>${planning?'':foto.locatie(0)+foto.locatie(1)}</div>`
 }
 const routines=()=>presets.concat(data.routines)
 const sportMins=d=>sum(data.sport.filter(x=>x.date===d).map(x=>x.min))
@@ -62,7 +62,7 @@ function schemaOverzicht(){
 }
 function exercise(i){
   const x=moves[i],last=data.sport.filter(y=>y.name===x.name).sort((a,b)=>b.date.localeCompare(a.date))[0]
-  modal(x.name,`${i>=eigenStart?pencil('eigenOefening('+i+')','Toestel aanpassen'):''}${pose(i)}${moveInfo(i)}<h3 class="section">${x.group} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>${taal.origineel(x.name,[x.setup,x.steps])}
+  modal(x.name,`${i>=eigenStart?pencil('eigenOefening('+i+')','Toestel aanpassen'):''}${foto.oefening(i)}${moveInfo(i)}<h3 class="section">${x.group} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>${taal.origineel(x.name,[x.setup,x.steps])}
   ${vorigeSets(i)||(last?`<p class="notice">Vorige keer · ${fmt(last.date)} · ${last.min} min ${esc(last.details)}</p>`:'')}
   <div class="buttons section"><button class="primary" onclick="logSport(-1,${i})">Training loggen</button><button onclick="startTraining({name:moves[${i}].name,ids:[${i}]})">Start training</button><button onclick="schedule(-1,${i})">Inplannen</button><button onclick="timer('Rust',45)">${icon('clock')} 45 sec rust</button></div>${alternatieven(i,false)}`)
 }
@@ -116,7 +116,7 @@ function elapsed(){return session.elapsed+(session.at?Date.now()-session.at:0)}
 function showSession(){
   const {name,ids,k,at}=session,x=moves[ids[k]]
   modal(name,`<div class="row"><b>Oefening ${k+1} van ${ids.length}</b><button onclick="pauseTraining()"><span id="elapsed"></span> ${at?'Pauze':'Hervat'}</button></div>
-    ${progress(k+1,ids.length)}${pose(ids[k])}${moveInfo(ids[k])}<h3 class="section">${esc(x.name)} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>${taal.origineel(x.name,[x.setup,x.steps])}
+    ${progress(k+1,ids.length)}${foto.oefening(ids[k])}${moveInfo(ids[k])}<h3 class="section">${esc(x.name)} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>${taal.origineel(x.name,[x.setup,x.steps])}
     ${vorigeSets(ids[k])}${alternatieven(ids[k],true)}${setVelden(session.series[k],k)}
     <label>Uitgevoerd<input id="actual" maxlength="70" value="${esc(session.log[k]??x.reps)}" oninput="session.log[session.k]=this.value"></label>
     <div class="buttons restRow"><button onclick="session.rest=session.rest?0:elapsed()+session.restSeconds*1000;updateSession()" id="rest"></button>
