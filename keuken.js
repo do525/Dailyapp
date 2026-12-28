@@ -14,7 +14,7 @@ function foodPic(x){
 function kitchenPage(){
   const blockedCount=data.recipes.filter(blocked).length
   return heading('Koken',add('Recept','editRecipe()'))+tabs(['Recepten','Weekmenu','Boodschappen ('+data.shop.filter(x=>!x.done).length+')'])+allergyNotice(true,blockedCount)+
-    (tab===0?library(false):tab===1?planner():shopping())
+    (tab===0?library(false):tab===1?coach.voedingLink()+planner():shopping())
 }
 function editRecipe(i=-1){
   const x=data.recipes[i]||{}

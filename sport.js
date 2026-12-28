@@ -50,7 +50,7 @@ function sportPage(){
     (session?`<button class="primary section" onclick="showSession()">Verder met ${esc(session.name)}</button>`:'')+
     (training?locatieKnoppen(sportLocatie):'')+
     (training&&sportLocatie==='Sportschool'?gymBalk():'')+
-    (tab===0?library(true):tab===1?schemaOverzicht():tab===2?sportenKiezen():voortgangSport())
+    (tab===0?library(true):tab===1?schemaOverzicht():tab===2?sportenKiezen():coach.herstelLink()+voortgangSport())
 }
 function schemaOverzicht(){
   return `<div class="row section"><h2>Mijn schema’s</h2>${add('Schema maken','editRoutine()')}</div>

@@ -1,7 +1,8 @@
 'use strict'
 const $=s=>document.querySelector(s), box=$('dialog'), key='dagritme1'
-const names=['Start','Geldzaken','Sport','Koken','Mijn dag']
+const names=['Start','Geldzaken','Sport','Koken','Mijn dag','Coaches']
 const icons={
+  Coaches:'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v18m4-13h4m-4 4h3',
   Start:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   Geldzaken:'M21 8H5a2 2 0 010-4h13v4M3 6v12q0 2 2 2h16V8M21 12h-6v4h6',
   Sport:'M2 10v4m3-8v12m3-10v8m0-4h8m0-4v8m3-10v12m3-8v4',
@@ -39,6 +40,7 @@ function normalize(v){
   fresh.eigenGym=false
   fresh.bodyKg=null
   fresh.allergies=allergieKeuze(!!v)
+  fresh.coach=coach.nieuw()
   if(!v)return fresh
   if(v.version===2){
     if((v.recipeEdition||1)<fresh.recipeEdition){
@@ -59,6 +61,7 @@ function verify(v){
   const ensure=b=>{if(!b)throw Error('Ongeldige back-up')}
   if(v.budget)ensure(validBudget(v.budget))
   ensure(validAllergies(v.allergies))
+  ensure(coach.geldig(v.coach))
   const str=s=>typeof s==='string',num=n=>Number.isSafeInteger(n)&&n>=0,ids=a=>Array.isArray(a)&&a.length&&a.every(i=>num(i)&&geldigeOefening(i,v))
   ensure(Array.isArray(v.eigenOefeningen)&&v.eigenOefeningen.every(geldigeEigenOefening))
   if(v.trainingConcept!=null)ensure(geldigConcept(v.trainingConcept,v))
@@ -106,6 +109,7 @@ function init(){
       if(day===date)day=today()
       if(menuDay===date)menuDay=today()
       if(sportDay===date)sportDay=today()
+      if(coach.datum===date)coach.datum=today()
       if(month===date.slice(0,7))month=today().slice(0,7)
       date=today();render()
     }
@@ -127,6 +131,7 @@ function go(i,t=0,d){
   closeBox();page=i;tab=t;filter='Alles';query='';fast=favs=false;equipmentFilter=''
   if(i===2)sportFilter=''
   if(i===4)day=d||today()
+  if(i===5)coach.datum=d&&dateOK(d)&&d<=today()?d:today()
   if(i===3)menuDay=d||today()
   render();scrollTo(0,0)
 }
@@ -136,8 +141,8 @@ function render(){
   const nav=$('nav'),main=$('main')
   // Eén navigatiebalk, ook wanneer hij onder de klok staat.
   nav.className=page===0?'dock':''
-  nav.innerHTML=page===0?dockItems(true):[0,4,3,2,1].map(i=>`<button ${page===i?'class="active" aria-current="page"':''} onclick="go(${i})">${icon(names[i])}${names[i]}</button>`).join('')
-  main.innerHTML=[start,moneyPage,sportPage,kitchenPage,dayPage][page]()
+  nav.innerHTML=page===0?dockItems(true):[0,4,3,2,1,5].map(i=>`<button ${page===i?'class="active" aria-current="page"':''} onclick="go(${i})">${icon(names[i])}${names[i]}</button>`).join('')
+  main.innerHTML=[start,moneyPage,sportPage,kitchenPage,dayPage,coach.pagina][page]()
   if(page===0)main.append(nav)
   else $('#backup').before(nav)
   if($('#results'))browse()
@@ -164,10 +169,10 @@ function form(title,content,submit,remove,btn='Opslaan'){
   if(remove)$('#remove').onclick=()=>{if(confirm('Wil je dit verwijderen?'))remove()}
 }
 function dockItems(interactive){
-  return [4,3,2,1,5].map(i=>{
+  return [4,3,2,1,6,5].map(i=>{
     const name=names[i]||'Calorieën'
-    const label=`<span class="dockIcon d${i}">${icon(name)}</span>${name}`
-    return interactive?`<button onclick="go(${i===5?'4,5':i})">${label}</button>`:`<span>${label}</span>`
+    const label=`<span class="dockIcon d${i===5?6:i===6?5:i}">${icon(name)}</span>${name}`
+    return interactive?`<button onclick="go(${i===6?'4,5':i})">${label}</button>`:`<span>${label}</span>`
   }).join('')
 }
 const plainSearch=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').trim()
