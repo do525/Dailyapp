@@ -77,21 +77,19 @@ function dayPage(){
       ${tasks.map(x=>{
         const i=data.tasks.indexOf(x)
         return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('tasks',${i})"><span><small>${esc([x.time,x.repeat==='Eenmalig'?'':x.repeat,x.ids?'Training · '+trainingLocatie(x.ids):''].filter(Boolean).join(' · '))}</small><br>${x.ids?esc(x.name):persoonlijk(x.name)}</span></label>
-        ${x.ids?`<button class="primary" onclick="startTraining(data.tasks[${i}],{x:data.tasks[${i}],d:day})">Start</button>`:x.study?'<button onclick="go(5,1)">Oefenen</button>':''}${pencil('editTask('+i+')')}</div>`
+        ${x.ids?`<button class="primary" onclick="startTraining(data.tasks[${i}],{x:data.tasks[${i}],d:day})">Start</button>`:x.study?`<button onclick="talen.wissel(data.tasks[${i}].studyLang||'eng')">Oefenen</button>`:''}${pencil('editTask('+i+')')}</div>`
       }).join('')||empty('Nog geen taken. Plan een afspraak of een training.')}
       <div class="buttons">${pencil('editTask()','+ Taak')}${pencil('chooseWorkout()','+ Training')}</div>
       ${day===today()?overdue():''}
       </div>
       <div class="panel"><div class="row"><h2>Gewoontes</h2>${pencil('editHabit()','+ Nieuwe')}</div>${habitList(habits,false)}</div></div>
-      <div class="stack">${energieLink(day)}${coach.dagLink(day)}<div class="panel"><div class="row"><h2>Maaltijden</h2>${pencil("go(3,1,day)","Weekmenu "+icon('arrow'))}</div>
+      <div class="stack">${energieLink(day)}${day===today()?talen.vandaag():''}${coach.dagLink(day)}<div class="panel"><div class="row"><h2>Maaltijden</h2>${pencil("go(3,1,day)","Weekmenu "+icon('arrow'))}</div>
       ${slots.map((_,s)=>mealRow(day,s)).join('')}</div>
       <div class="panel"><div class="row"><h2>Dagboek</h2>${pencil('tab=3;render()','Openen')}</div>
       <p>${esc(j.mood||'Nog geen stemming')} · ${j.sleep!=null?esc(j.sleep)+' uur slaap':'Slaap invullen'}</p>${waterRow(j)}
       <small>${sportMins(day)} minuten beweging · ${data.shop.filter(x=>!x.done).length} openstaande boodschappen</small>${sportOpDag(day)}</div></div></div>`,
       ()=>`<div class="panel"><div class="row"><h2>Dagelijkse gewoontes</h2>${add('Gewoonte','editHabit()')}</div>${habitList(habits,true)}</div>`,
-      ()=>`<div class="panel"><div class="row"><h2>Hoe gaat het?</h2>${pencil('journalForm()','Invullen')}</div>
-      ${waterRow(j)}<div class="line">Stemming<b>${esc(j.mood||'–')}</b></div><div class="line">Slaap<b>${j.sleep!=null?esc(j.sleep)+' uur':'–'}</b></div>
-      <h3 class="section">Notities</h3><p class="pre">${j.notes?persoonlijk(j.notes):'Nog geen notitie voor deze dag.'}</p></div>`,
+      ()=>dagboek.pagina(day),
       ()=>summary(w)+energieWeek(w),()=>energiePagina(day)][tab>1?tab-1:0]()
 }
 function shiftMonth(delta){
@@ -115,7 +113,9 @@ function monthCalendar(){
     if(tasks.some(x=>!x.ids))marks.push('task')
     if(tasks.some(x=>x.ids)||sportMins(d))marks.push('training')
     if(meals)marks.push('dinner')
+    if(dagboek.heeft(d))marks.push('geschreven')
     const info=[fmt(d,true),...tasks.map(x=>[x.time,x.name].filter(Boolean).join(' '))]
+    if(dagboek.heeft(d))info.push(taal.tekst('Dagboek'))
     if(meals)info.push(meals+' maaltijden')
     if(sportMins(d))info.push(sportMins(d)+' min sport')
     return `<button type="button" class="calDay ${d.slice(0,7)===first.slice(0,7)?'':'outside'} ${d===now?'now':''}" aria-label="${esc(info.join(', '))}" title="${esc(info.join(' · '))}" aria-pressed="${d===day}" data-date="${d}" onclick="day='${d}';render()">
@@ -125,7 +125,7 @@ function monthCalendar(){
     <div class="row"><button aria-label="Vorige maand" onclick="shiftMonth(-1)">${icon('prev')}</button>
     <h2 aria-live="polite">${title}</h2><button aria-label="Volgende maand" onclick="shiftMonth(1)">${icon('next')}</button></div>
     <div class="calGrid">${shortDays.map(d=>`<small>${d}</small>`).join('')}${cells}</div>
-    <div class="legend"><span><i class="task"></i>Taken</span><span><i class="training"></i>Sport</span><span><i class="dinner"></i>Maaltijden</span></div>
+    <div class="legend"><span><i class="task"></i>Taken</span><span><i class="training"></i>Sport</span><span><i class="dinner"></i>Maaltijden</span><span><i class="geschreven"></i>Dagboek</span></div>
     <div class="row"><input aria-label="Ga naar datum" type="date" min="1900-01-01" max="9999-12-31" value="${day}" onchange="if(this.value&&this.validity.valid){day=this.value;render()}">
     <button onclick="day=today();render()">Vandaag</button></div></section>
     <section class="panel dateAgenda"><div class="overline">${day===now?'Vandaag':'Geselecteerde dag'}</div>
@@ -137,7 +137,7 @@ function monthCalendar(){
     <div class="buttons">${pencil('editTask()','+ Taak')}${pencil('chooseWorkout()','+ Training')}</div>
     ${sportMins(day)?`<p>${sportMins(day)} min gesport</p>${sportOpDag(day)}`:''}
     <h3 class="section">Maaltijden</h3>${slots.map((_,s)=>mealRow(day,s)).join('')}
-    <button class="primary" onclick="go(4,0,day)">Dagplanning openen ${icon('arrow')}</button></section></div>`
+    <button onclick="go(4,3,day)">Dagboek</button><button class="primary" onclick="go(4,0,day)">Dagplanning openen ${icon('arrow')}</button></section></div>`
 }
 function chooseWorkout(place=sportLocatie){
   modal('Training plannen',locatieKnoppen(place,true)+routines().map((x,i)=>trainingLocatie(x.ids)===place?`<button class="line" onclick="editTask(-1,{...routines()[${i}],date:day})">${esc(x.name)} ${icon('plus')}</button>`:'').join(''))
@@ -146,7 +146,7 @@ function editTask(i=-1,initial={}){
   const x=data.tasks[i]||initial
   form(x.ids?'Training plannen':'Taak of afspraak',nameField('Naam',x.name)+dateField(x.date||day)+field('Tijd (optioneel)','time',x.time,'time')+select('Herhalen','repeat',['Eenmalig','Dagelijks','Wekelijks'],x.repeat)+(i>=0&&x.repeat!=='Eenmalig'?'<small>Wijzigen of verwijderen geldt voor de hele reeks.</small>':''),y=>{
     y.done=x.done||[];if(x.ids)y.ids=x.ids
-    if(x.study)y.study=true
+    if(x.study){y.study=true;y.studyLang=x.studyLang||'eng'}
     data.tasks[i<0?data.tasks.length:i]=y;day=y.date;save('Gepland op '+fmt(day))
   },i<0?null:()=>{data.tasks.splice(i,1);save()})
 }
@@ -169,16 +169,16 @@ function editHabit(i=-1){
     y.goal=+y.goal;y.done=x.done||[];data.habits[i<0?data.habits.length:i]=y;save()
   },i<0?null:()=>{data.habits.splice(i,1);save()})
 }
-function waterRow(j){
-  return `<div class="line"><span>Water · ${esc(j.water||0)} glazen</span><div class="buttons end"><button aria-label="Glas minder" onclick="water(-1)">−</button><button aria-label="Glas meer" onclick="water(1)">+</button></div></div>`
+function waterRow(j,d=day){
+  return `<div class="line"><span>Water · ${esc(j.water||0)} glazen</span><div class="buttons end"><button aria-label="Glas minder" onclick="water(-1,'${d}')">−</button><button aria-label="Glas meer" onclick="water(1,'${d}')">+</button></div></div>`
 }
-function water(n){
-  const j=logDay(day);j.water=Math.max(0,(j.water||0)+n);data.journal[day]=j;save()
+function water(n,d=day){
+  const j=logDay(d);j.water=Math.max(0,(j.water||0)+n);data.journal[d]=j;save()
 }
-function journalForm(){
-  const j=logDay(day)
-  form('Dagboek · '+fmt(day),select('Hoe voel je je?','mood',['','Heel goed','Goed','Neutraal','Matig','Slecht'],j.mood)+field('Uren slaap','sleep',j.sleep,'number','min="0" max="24" step="0.25"')+numberField('Glazen water','water',j.water||0,0,1000)+textarea('Notities','notes',j.notes),x=>{
-    x.sleep=x.sleep===''?null:+x.sleep;x.water=+x.water;data.journal[day]=x;save()
+function journalForm(d=day){
+  const j=logDay(d)
+  form('Dagboek · '+fmt(d),select('Hoe voel je je?','mood',['','Heel goed','Goed','Neutraal','Matig','Slecht'],j.mood)+field('Uren slaap','sleep',j.sleep,'number','min="0" max="24" step="0.25"')+numberField('Glazen water','water',j.water||0,0,1000),x=>{
+    x.sleep=x.sleep===''?null:+x.sleep;x.water=+x.water;data.journal[d]={...j,...x};save()
   })
 }
 function summary(w){

@@ -80,7 +80,7 @@ function verify(v){
   }
   for(const x of v.recipes)ensure(x.kcal==null||num(x.kcal)&&x.kcal<=100000)
   for(const x of v.fixed)ensure(num(x.day)&&x.day>=1&&x.day<=31&&str(x.id))
-  for(const x of v.tasks)ensure(!x.time||str(x.time))
+  for(const x of v.tasks)ensure((!x.time||str(x.time))&&(x.studyLang===undefined||talen.bekend(v.coach,x.studyLang)))
   for(const x of v.shop)ensure(x.qty==null||Number.isFinite(x.qty))
   for(const limit of Object.values(v.limits))ensure(num(limit))
   for(const x of v.sport){
@@ -98,7 +98,7 @@ function verify(v){
   for(const x of v.goals)ensure(num(x.target)&&num(x.saved))
   ensure(Array.isArray(v.stars)&&v.stars.every(str)&&num(v.minutes)&&num(v.people)&&v.people>0&&v.people<=20)
   ensure(Array.isArray(v.clocks)&&v.clocks.every(c=>str(c.name)&&num(c.end)))
-  for(const [k,val] of Object.entries(v.journal))ensure(dateOK(k)&&val&&typeof val==='object'&&(!val.water||num(val.water))&&(val.sleep==null||Number.isFinite(val.sleep)))
+  for(const [k,val] of Object.entries(v.journal))ensure(dateOK(k)&&val&&typeof val==='object'&&(!val.water||num(val.water))&&(val.notes==null||str(val.notes))&&(val.kop==null||str(val.kop))&&(val.concept==null||str(val.concept.kop)&&str(val.concept.notes))&&(val.sleep==null||Number.isFinite(val.sleep)))
   return v
 }
 function init(){

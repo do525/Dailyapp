@@ -1,0 +1,49 @@
+Dagritme · Woorden en taalnamen
+
+De lessen bevatten eigen voorbeelden, kalendernamen uit Intl (Unicode CLDR)
+en een selectie uit onderstaande bronnen. De variëteit in een bron kan
+afwijken van de taal die je thuis spreekt. De woordenlijsten zijn gefilterd,
+ingekort en gekoppeld aan betekenissen en taalcodes. Bij klanknotatie is
+de schrijfwijze een benadering van de klank. Lege velden en
+onduidelijke vormen zijn waar mogelijk weggelaten.
+
+PanLex Swadesh Corpus, Jonathan Pool (red.), januari 2017, PanLex / The Long
+Now Foundation, CC0 1.0. Selectie uit de 110 begrippen per taalvariant
+met achtervoegsel -000. https://www.nltk.org/nltk_data/  https://panlex.org/
+
+Wichmann, Søren, Eric W. Holman, Cecil H. Brown, Matthew S. Dryer, and
+Qibin Ran (eds.). 2025. The ASJP Database (version 21).
+CLDF-dataset van Lexibank, https://github.com/lexibank/asjp
+Selectie van segmenten per variant, samengevoegd tot een klanknotatie.
+https://asjp.clld.org/  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+Chan, Eugene (ed.). 2019. Numeral Systems of the World's Languages (curated).
+https://lingweb.eva.mpg.de/channumerals (2019-09-30)
+CLDF van Numeralbank, https://github.com/numeralbank/numerals
+Selectie van de getallen 1 tot 20, één vorm per getal en één variant per code.
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+Taalnamen en ISO-codes uit https://github.com/wooorm/iso-639-3
+https://iso639-3.sil.org/
+(The MIT License)
+
+Copyright (c) 2014 Titus Wormer <tituswormer@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

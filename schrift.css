@@ -1,0 +1,39 @@
+.schrift{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);align-items:start;gap:22px;margin-top:24px;--papier:var(--pen,#d6c6ff)}
+.schrift>*{min-width:0}
+.schrift .blad{padding:clamp(20px,3vw,40px);background:linear-gradient(120deg,#ffffff06,transparent),var(--blad,#21274bea);box-shadow:inset 4px 0 0 var(--papier)}
+.blad h2,.coachPagina .mijnLes{font:400 clamp(27px,3.2vw,40px)/1.18 Georgia,serif;letter-spacing:-.03em;color:var(--papier,var(--pen));overflow-wrap:anywhere;margin:22px 0 15px}
+.coachPagina .mijnLes{margin:6px 0 0}
+.schrift .bewaar{display:flex;align-items:center;gap:7px;padding:4px;color:#cdd4f0;font-size:14px}
+.schrift .bewaar[aria-pressed=true],.leesDag svg{color:var(--papier)}
+.bewaar[aria-pressed=true] svg{fill:currentColor}
+.schrift .leesTekst,.schrijfVoorbeeld,textarea.schrijfruimte{font:normal 19px/34px Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap;background:repeating-linear-gradient(transparent 0 33px,#cacfff29 33px 34px);padding:0 2px 6px;margin:12px 0 24px;min-height:136px}
+textarea.schrijfruimte{padding:0 10px 6px;min-height:210px;height:34vh;border-radius:6px;margin-bottom:0}
+.schrift .leesTekst{max-height:62vh;overflow:auto}
+.schrijfVraag{display:flex;align-items:center;justify-content:space-between;gap:12px;font:italic 21px/1.35 Georgia,serif;color:#d9ceff;margin-bottom:16px}
+.schrijfVraag button{flex:none;font:600 14px/1.2 system-ui}
+.schrift aside .check,dialog:has(#zoekLestaal) .check{margin:12px 0 20px}
+.schrift .leesZoek{margin-top:16px}
+button.leesDag,button.taalKeus{width:100%;border-radius:0;text-align:left;background:none;display:flex;align-items:center;justify-content:space-between;padding:15px 6px;gap:12px}
+.leesDag>span,.taalKeus>span{display:grid;min-width:0;gap:5px}
+.leesDag b,.taalKeus b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.leesDag svg,.taalKeus svg{flex:none;width:18px}
+.leesDag:hover,.taalKeus:hover,.taalKeus[aria-pressed=true]{background:#d9d3ff14}
+.taalKeus>small{margin-left:auto;text-align:right;max-width:38%}
+.taalRecent{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.taalRecent button{background:transparent;border:1px solid var(--lijnen);font-size:14px;color:var(--pen);padding:6px 12px;min-height:36px;overflow-wrap:anywhere}
+.taalZoek{display:block;margin:4px 0 12px}
+#taalLijst{max-height:46vh;overflow:auto;margin:8px 0 18px}
+.coachPagina .coachBoven{flex-wrap:wrap}
+.coachPagina .coachBoven>div{min-width:0}
+.calDay .geschreven,.legend i.geschreven{background:#ff99c2}
+.calDay span{gap:3px}
+#coachOpties button,.vraagKaart,.agendaCoach h3,.coachPagina .panel,.schrift .row{overflow-wrap:anywhere}
+.coachPagina .panel a{color:var(--pen)}
+.lesVraag{background:var(--blad)}
+.lesVraag p{font:italic 22px/1.35 Georgia,serif;color:var(--pen);margin:14px 0 20px}
+.lesVraag blockquote{margin:12px 0;border-inline-start:2px solid var(--inkt);padding-inline-start:14px}
+.lesVraag .buttons{align-items:center}
+.lesVraag .buttons span{color:var(--pen)}
+.blad>.buttons+small{display:block;margin-top:12px}
+@media(max-width:820px){.schrift{grid-template-columns:minmax(0,1fr);gap:15px}.schrift .blad{padding:20px}.calDay span{gap:2px}.calDay span i{width:4px;height:4px}}
+@media(max-width:500px){.schrijfVraag{font-size:18px}.schrijfVraag button{max-width:92px}.taalKeus small{font-size:12px}.schrift .blad>.row{flex-wrap:wrap}.schrift .leesTekst,textarea.schrijfruimte{font-size:18px}}

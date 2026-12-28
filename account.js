@@ -214,5 +214,5 @@ const account=(()=>{
     box.addEventListener('cancel',e=>{if($('#accountForm fieldset:disabled'))e.preventDefault()})
     show()
   }
-  return {start,show,persist,panel,logout,download,restore}
+  return {start,show,persist,panel,logout,download,restore,get gast(){return !user}}
 })()

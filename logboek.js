@@ -154,7 +154,7 @@ const logboek=(()=>{
   function exporteer(){
     const d=coach.datum,c=get(),dagen=reeks(d,7)
     if(!confirm('Dit CSV-bestand bevat persoonlijke notities en metingen en is niet versleuteld. Downloaden?'))return
-    const regels=[['Datum','Uren slaap','Sport in minuten',...coach.metingen.map(k=>labels[k]),'Inspanning','Herstel','Engels','Goede antwoorden','Mijn voedingslog','Tijd','Eten of drinken','Portie','Fase','FODMAP-groep','Koolhydraten (g)','Eiwitten (g)','Vetten (g)','Klacht','Ernst','Tijd van klacht','Notities'].map(taal.tekst)]
+    const regels=[['Datum','Uren slaap','Sport in minuten',...coach.metingen.map(k=>labels[k]),'Inspanning','Herstel','Talen','Goede antwoorden','Mijn voedingslog','Tijd','Eten of drinken','Portie','Fase','FODMAP-groep','Koolhydraten (g)','Eiwitten (g)','Vetten (g)','Klacht','Ernst','Tijd van klacht','Notities'].map(taal.tekst)]
     for(const v of dagen){
       const r=c.herstel[v],p=c.pogingen.filter(x=>x.d===v),maaltijden=dageten(v)
       const velden=[logDay(v).sleep,sportMins(v),...coach.metingen.map(k=>r?.[k]),r?.zwaar,r?.noot,p.length,p.filter(x=>x.goed).length]
