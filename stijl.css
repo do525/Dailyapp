@@ -35,6 +35,18 @@ svg{display:block;flex-shrink:0}
 .wrap{width:min(1160px,91%);margin:auto}
 header{background:#17193bd9;border-bottom:1px solid var(--line)}
 header .wrap{min-height:80px}
+body[data-page] #entryLanguage{display:none}
+#entryLanguage{margin-left:auto}
+label.languagePicker{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;font-weight:600}
+label.languagePicker select{margin:0 0 0 auto;width:auto;min-width:145px;cursor:pointer;background:#202650cc;border:var(--glass-border);border-radius:14px;padding:10px 14px}
+#entryLanguage .languagePicker{position:relative}
+#entryLanguage .languagePicker span{display:none}
+#entryLanguage .languagePicker svg{position:absolute;left:13px;pointer-events:none}
+#entryLanguage .languagePicker select{padding:9px 10px 9px 40px;border-radius:22px;font-size:14px}
+@media(max-width:370px){
+  #entryLanguage .languagePicker select{min-width:110px;padding:8px;font-size:13px}
+  #entryLanguage .languagePicker svg{display:none}
+}
 .row,.line,.buttons,.search,nav,.tabs,.filters,.weekNav{display:flex;align-items:center;gap:10px}
 .row,.line{justify-content:space-between}
 .line{padding:10px 0;border-bottom:1px solid var(--line)}
@@ -511,15 +523,19 @@ body[data-page="0"] main{min-height:calc(100vh - 81px);min-height:calc(100svh - 
 
 /* Sport */
 main .locationPicker{background:none;border:0;padding:0;gap:14px}
-main .locationPicker button:first-child{--sportfoto:url("sport-thuis.webp")}
-main .locationPicker button:last-child{--sportfoto:url("sport-gym.webp")}
+main .locationPicker button:first-child{--sportfoto:url("sport-thuis.webp?v=2")}
+main .locationPicker button:last-child{--sportfoto:url("sport-gym.webp?v=2")}
+@media (min-width:1700px),(min-width:800px) and (min-resolution:1.5dppx){
+  main .locationPicker button:first-child{--sportfoto:url("sport-thuis-4k.webp")}
+  main .locationPicker button:last-child{--sportfoto:url("sport-gym-4k.webp")}
+}
 main .locationPicker button[aria-pressed]{
   min-height:clamp(106px,10vw,148px);padding:16px 5%;border:1px solid #ffffff47;border-radius:20px;
-  justify-content:flex-start;background:linear-gradient(90deg,#0d123bd9 0%,#1314427a 45%,#13144200 75%),var(--sportfoto) center 18%/cover;
+  justify-content:flex-start;background:linear-gradient(90deg,#101428ed,#101428a6 43%,#1014280d 86%),var(--sportfoto) center 50%/cover;
   color:#fff;font-size:clamp(18px,2vw,27px);font-weight:750;letter-spacing:-.03em
 }
 main .locationPicker small{opacity:.94;letter-spacing:0;font-size:14px}
-main .locationPicker button[aria-pressed=true]{border-color:#e4dcff;box-shadow:0 0 0 3px #ab93ff,0 6px 24px #100a4436}
+main .locationPicker button[aria-pressed=true]{border-color:#e4dcff;box-shadow:0 0 0 2px #ab93ff}
 main .locationPicker button[aria-pressed=true] small::before{content:'✓ ';font-weight:bold;color:#d4fcff}
 main .locationPicker button:hover{border-color:white}
 .gymBar,.schemaFilters,.reorder,.setEditor,.setRow{display:flex;align-items:center;gap:10px}
@@ -548,7 +564,7 @@ main .locationPicker button:hover{border-color:white}
 #results .card:has(.pose){content-visibility:auto;contain-intrinsic-size:auto 330px}
 @media(max-width:680px){
   main .locationPicker{gap:10px}
-  main .locationPicker button[aria-pressed]{min-height:110px;padding:11px 9px;align-items:flex-end;border-radius:15px;font-size:17px;background:linear-gradient(0deg,#101139fa,#161942a1 38%,transparent 71%),var(--sportfoto) 100% 12%/cover}
+  main .locationPicker button[aria-pressed]{min-height:110px;padding:11px 9px;align-items:flex-end;border-radius:15px;font-size:17px;background:linear-gradient(0deg,#101428fa,#101428b5 38%,transparent 78%),var(--sportfoto) 100% 50%/cover}
   main .locationPicker button svg{display:none}
   main .locationPicker small{font-size:12px}
   .schemaFilters{flex-wrap:wrap}
@@ -559,3 +575,7 @@ main .locationPicker button:hover{border-color:white}
   .setRow{gap:5px}
   .setRow input{padding:10px 6px}
 }
+
+.originalText{margin:14px 0;color:var(--muted);font-size:14px}
+.originalText summary{cursor:pointer;color:var(--accent);font-weight:600}
+.originalText strong{font-size:17px;margin-bottom:8px}

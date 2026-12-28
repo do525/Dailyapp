@@ -7,7 +7,7 @@ function start(){
   const d=today(),date=fmt(d,true),tasks=tasksOn(d),finished=tasks.filter(x=>x.done.includes(d)).length
   const energy=energieTotaal([d])
   const count=tasks.length?`${finished} van ${tasks.length} ${tasks.length===1?'taak':'taken'} klaar`:'Mijn dag bekijken'
-  const kcal=(name,n,estimated)=>`<span><small>${name}</small><b>${n==null?'—':(estimated?'± ':'')+n.toLocaleString('nl-NL')} <em>kcal</em></b></span>`
+  const kcal=(name,n,estimated)=>`<span><small>${name}</small><b>${n==null?'—':(estimated?'± ':'')+n.toLocaleString(taal.locale)} <em>kcal</em></b></span>`
   return `<div class="glassBody">
     <div class="clockPanel">
       <h1><time id="homeClock"></time></h1>
@@ -52,7 +52,7 @@ function updateHomeClock(){
   clock.dateTime=time
   clock.textContent=time
   const [symbol,when,name,action]=nextToday(iso(now),time),next=$('#nextUp')
-  next.innerHTML=`<span class="eventIcon">${icon(symbol)}</span><span><small>${esc(when)}</small><b>${esc(name)}</b></span>${icon('open')}`
+  next.innerHTML=`<span class="eventIcon">${icon(symbol)}</span><span><small>${esc(when)}</small><b>${tasksOn(iso(now)).some(t=>t.name===name&&!t.ids)?persoonlijk(name):esc(name)}</b></span>${icon('open')}`
   next.onclick=action
 }
 function homeSummary(){
@@ -76,7 +76,7 @@ function dayPage(){
       ${tasks.length?progress(tasks.filter(x=>x.done.includes(day)).length,tasks.length):''}
       ${tasks.map(x=>{
         const i=data.tasks.indexOf(x)
-        return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('tasks',${i})"><span><small>${esc([x.time,x.repeat==='Eenmalig'?'':x.repeat,x.ids?'Training · '+trainingLocatie(x.ids):''].filter(Boolean).join(' · '))}</small><br>${esc(x.name)}</span></label>
+        return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('tasks',${i})"><span><small>${esc([x.time,x.repeat==='Eenmalig'?'':x.repeat,x.ids?'Training · '+trainingLocatie(x.ids):''].filter(Boolean).join(' · '))}</small><br>${x.ids?esc(x.name):persoonlijk(x.name)}</span></label>
         ${x.ids?`<button class="primary" onclick="startTraining(data.tasks[${i}],{x:data.tasks[${i}],d:day})">Start</button>`:''}${pencil('editTask('+i+')')}</div>`
       }).join('')||empty('Nog geen taken. Plan een afspraak of een training.')}
       <div class="buttons">${pencil('editTask()','+ Taak')}${pencil('chooseWorkout()','+ Training')}</div>
@@ -91,7 +91,7 @@ function dayPage(){
       ()=>`<div class="panel"><div class="row"><h2>Dagelijkse gewoontes</h2>${add('Gewoonte','editHabit()')}</div>${habitList(habits,true)}</div>`,
       ()=>`<div class="panel"><div class="row"><h2>Hoe gaat het?</h2>${pencil('journalForm()','Invullen')}</div>
       ${waterRow(j)}<div class="line">Stemming<b>${esc(j.mood||'–')}</b></div><div class="line">Slaap<b>${j.sleep!=null?esc(j.sleep)+' uur':'–'}</b></div>
-      <h3 class="section">Notities</h3><p class="pre">${esc(j.notes||'Nog geen notitie voor deze dag.')}</p></div>`,
+      <h3 class="section">Notities</h3><p class="pre">${j.notes?persoonlijk(j.notes):'Nog geen notitie voor deze dag.'}</p></div>`,
       ()=>summary(w)+energieWeek(w),()=>energiePagina(day)][tab>1?tab-1:0]()
 }
 function shiftMonth(delta){
@@ -106,7 +106,7 @@ function monthCalendar(){
   const selected=asDate(day),first=day.slice(0,7)+'-01',start=week(first)[0]
   const size=new Date(selected.getFullYear(),selected.getMonth()+1,0).getDate()
   const count=7*Math.ceil(((asDate(first).getDay()+6)%7+size)/7)
-  const now=today(),title=selected.toLocaleDateString('nl-NL',{month:'long',year:'numeric'})
+  const now=today(),title=selected.toLocaleDateString(taal.locale,{month:'long',year:'numeric'})
   const cells=Array.from({length:count},(_,i)=>{
     const d=offset(start,i)
     if(!dateOK(d)||d<'1900-01-01')return '<span></span>'
@@ -132,7 +132,7 @@ function monthCalendar(){
     <h2>${fmt(day,true)}</h2>
     ${tasksOn(day).map(x=>{
       const i=data.tasks.indexOf(x)
-      return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('tasks',${i})"><span><small>${esc(x.time||'Hele dag')}${x.ids?' · '+trainingLocatie(x.ids):''}</small><br>${esc(x.name)}</span></label>${pencil('editTask('+i+')')}</div>`
+      return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('tasks',${i})"><span><small>${esc(x.time||'Hele dag')}${x.ids?' · '+trainingLocatie(x.ids):''}</small><br>${x.ids?esc(x.name):persoonlijk(x.name)}</span></label>${pencil('editTask('+i+')')}</div>`
     }).join('')||empty('Nog niets ingepland.')}
     <div class="buttons">${pencil('editTask()','+ Taak')}${pencil('chooseWorkout()','+ Training')}</div>
     ${sportMins(day)?`<p>${sportMins(day)} min gesport</p>${sportOpDag(day)}`:''}
@@ -158,7 +158,7 @@ function habitList(habits,full){
   return habits.map(x=>{
     const i=data.habits.indexOf(x)
     const days=week(day).filter(d=>x.done.includes(d)).length
-    return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('habits',${i})"><span>${esc(x.name)}</span></label>
+    return `<div class="line"><label class="check"><input type="checkbox" ${x.done.includes(day)?'checked':''} onchange="toggleDone('habits',${i})"><span>${x.ids?esc(x.name):persoonlijk(x.name)}</span></label>
       ${full?`<div><small>${days} van ${esc(x.goal)} dagen per week</small>${progress(days,x.goal)}</div>${pencil('editHabit('+i+')')}`:`<small>${days} / ${esc(x.goal)} dagen</small>`}</div>`
   }).join('')||empty('Maak een gewoonte aan, zoals lezen of wandelen.')
 }
@@ -190,7 +190,7 @@ function summary(w){
     <div class="line">Taken afgerond<b>${tasks.filter(Boolean).length} / ${tasks.length}</b></div>
     <div class="line">Maaltijden gepland<b>${sum(w.map(d=>slots.filter((g,i)=>planned(d,i)).length))}</b></div>
     <div class="line">Uitgaven<b>${euro(spent)}</b></div>
-    <div class="line">Gemiddelde slaap<b>${sleep.length?(sum(sleep)/sleep.length).toLocaleString('nl-NL',{maximumFractionDigits:1})+' uur':'–'}</b></div>
+    <div class="line">Gemiddelde slaap<b>${sleep.length?(sum(sleep)/sleep.length).toLocaleString(taal.locale,{maximumFractionDigits:1})+' uur':'–'}</b></div>
     <div class="line">Water<b>${sum(w.map(d=>logDay(d).water||0))} glazen</b></div></div></div>
-    <div class="panel">${w.map(d=>`<div class="line"><div><b>${fmt(d,true)}</b><br><small>${tasksOn(d).map(x=>(x.done.includes(d)?'✓ ':'')+esc(x.time||'')+' '+esc(x.name)).join(' · ')||'Geen taken'}</small></div>${pencil(`day='${d}';tab=0;render()`,'Openen')}</div>`).join('')}</div>`
+    <div class="panel">${w.map(d=>`<div class="line"><div><b>${fmt(d,true)}</b><br><small>${tasksOn(d).map(x=>(x.done.includes(d)?'✓ ':'')+esc(x.time||'')+' '+persoonlijk(x.name)).join(' · ')||'Geen taken'}</small></div>${pencil(`day='${d}';tab=0;render()`,'Openen')}</div>`).join('')}</div>`
 }

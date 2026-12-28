@@ -1,11 +1,11 @@
 'use strict'
 const eetEenheden=['Porties','Gram','Milliliter']
 const perEenheid=['portie','100 g','100 ml']
-const kcalTekst=n=>n==null?'—':n.toLocaleString('nl-NL')+' kcal'
+const kcalTekst=n=>n==null?'—':n.toLocaleString(taal.locale)+' kcal'
 const eetKcal=x=>Math.round(x.amount*x.rate/(x.unit==='Porties'?1:100))
 function hoeveelTekst(x){
   const suffix=x.unit==='Porties'?(x.amount===1?'portie':'porties'):x.unit==='Gram'?'g':'ml'
-  return x.amount.toLocaleString('nl-NL')+' '+suffix
+  return x.amount.toLocaleString(taal.locale)+' '+suffix
 }
 function energieTotaal(dagen){
   const eten=data.consumed.filter(x=>dagen.includes(x.date))

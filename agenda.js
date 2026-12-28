@@ -3,7 +3,7 @@ function overdue(){
   const old=data.tasks.filter(x=>x.date<today()&&x.repeat==='Eenmalig'&&!x.done.includes(x.date))
   if(!old.length)return ''
   return `<details class="section"><summary>Nog open van eerdere dagen (${old.length})</summary>
-    ${old.map(x=>`<div class="line"><div>${esc(x.name)}<br><small>${fmt(x.date)}</small></div>
+    ${old.map(x=>`<div class="line"><div>${persoonlijk(x.name)}<br><small>${fmt(x.date)}</small></div>
       ${pencil('data.tasks['+data.tasks.indexOf(x)+'].date=today();save()','Naar vandaag')}
       ${pencil('editTask('+data.tasks.indexOf(x)+')')}</div>`).join('')}</details>`
 }

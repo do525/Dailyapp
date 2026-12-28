@@ -56,20 +56,20 @@ function budgetOverview(){
   return `<div class="row section"><h2>Mijn begroting</h2><div class="buttons">${['now','april'].map((s,i)=>`<button class="${s===b.scenario?'active':''}" onclick="data.budget.scenario='${s}';save()">${i?'Vanaf april (Alliander)':'Nu (huidig werk)'}</button>`).join('')}</div></div>
     <div class="grid three"><div class="panel dark">Vrij na vaste lasten en potjes<strong>${euro(available)}</strong></div><div class="panel">Inkomsten<strong>${euro(income)}</strong></div><div class="panel">Vaste lasten en potjes<strong>${euro(fixed+reserved)}</strong></div></div>
     <p class="notice">Deze begroting bevat ook posten zonder datum. Je maandtransacties blijven apart. De vinkjes geven de betaalstatus in de begroting aan.</p>
-    <div class="grid two"><div class="panel"><h3>Inkomsten</h3>${b.incomes.map((x,i)=>`<div class="line"><div>${oldDot(x.color)}${esc(x.name)}<br><small>Nu ${euro(asCents(x.now))} · Vanaf april ${euro(asCents(x.april))}</small></div>${pencil('editIncome('+i+')')}</div>`).join('')}${add('Inkomen','editIncome()')}</div>
-    <div class="panel"><h3>Banken en categorieën</h3>${b.banks.map(x=>`<div class="line"><span>${oldDot(x.color)}${esc(x.name)}</span><b>${euro(sum(bills.filter(y=>y.bank===x.name).map(y=>y.amount))+(x.name==='Rabobank'?reserved:0))}</b></div>`).join('')}<small>Inclusief potbudget bij Rabobank</small><div class="buttons section">${b.categories.map(x=>`<small>${oldDot(x.color)}${esc(x.name)}</small>`).join('')}</div></div></div>
+    <div class="grid two"><div class="panel"><h3>Inkomsten</h3>${b.incomes.map((x,i)=>`<div class="line"><div>${oldDot(x.color)}${persoonlijk(x.name)}<br><small>Nu ${euro(asCents(x.now))} · Vanaf april ${euro(asCents(x.april))}</small></div>${pencil('editIncome('+i+')')}</div>`).join('')}${add('Inkomen','editIncome()')}</div>
+    <div class="panel"><h3>Banken en categorieën</h3>${b.banks.map(x=>`<div class="line"><span>${oldDot(x.color)}${persoonlijk(x.name)}</span><b>${euro(sum(bills.filter(y=>y.bank===x.name).map(y=>y.amount))+(x.name==='Rabobank'?reserved:0))}</b></div>`).join('')}<small>Inclusief potbudget bij Rabobank</small><div class="buttons section">${b.categories.map(x=>`<small>${oldDot(x.color)}${persoonlijk(x.name)}</small>`).join('')}</div></div></div>
     <div class="row section"><h2>Potjes · ${b.spentItems.length} uitgaven</h2>${add('Potje','editPot()')}</div>
     <p>${euro(reserved)} begroot · ${euro(spent)} uitgegeven · ${euro(reserved-spent)} over</p>
     <div class="grid two">${b.pots.map((x,i)=>{
       const list=b.spentItems.filter(y=>y.potId===x.id)
       const used=sum(list.map(y=>asCents(y.amount))),limit=asCents(x.budget)
-      return `<div class="panel"><div class="row"><h3>${oldDot(x.color)}${esc(x.emoji)} ${esc(x.name)}</h3>${pencil('editPot('+i+')')}</div>
+      return `<div class="panel"><div class="row"><h3>${oldDot(x.color)}${esc(x.emoji)} ${persoonlijk(x.name)}</h3>${pencil('editPot('+i+')')}</div>
       ${progress(used,limit)}<small>${euro(used)} van ${euro(limit)} · ${euro(limit-used)} over</small>
-      ${list.map(y=>`<div class="line"><div>${oldDot(y.color||x.color)}${esc(y.name)}</div><b>${euro(asCents(y.amount))}</b>${pencil('editSpent('+i+','+b.spentItems.indexOf(y)+')')}</div>`).join('')}
+      ${list.map(y=>`<div class="line"><div>${oldDot(y.color||x.color)}${persoonlijk(y.name)}</div><b>${euro(asCents(y.amount))}</b>${pencil('editSpent('+i+','+b.spentItems.indexOf(y)+')')}</div>`).join('')}
       ${pencil('editSpent('+i+')','+ Uitgave')}</div>`
     }).join('')}</div>
     <div class="row section"><h2>Betaald · ${bills.filter(x=>x.paid).length} / ${bills.length}</h2>${pencil('tab=2;render()','Vaste lasten '+icon('arrow'))}</div>
-    <div class="panel">${bills.map(x=>`<label class="check"><input type="checkbox" ${x.paid?'checked':''} onchange="data.fixed[${data.fixed.indexOf(x)}].paid=this.checked;save()"><span>${oldDot(x.color||b.categories.find(c=>c.name===x.cat)?.color)}${esc(x.name)} · ${euro(x.amount)}<br><small>${esc(x.bank)} · ${esc(x.cat)} · ${esc(x.dayText||'Dag onbekend')}</small></span></label>`).join('')}</div>
+    <div class="panel">${bills.map(x=>`<label class="check"><input type="checkbox" ${x.paid?'checked':''} onchange="data.fixed[${data.fixed.indexOf(x)}].paid=this.checked;save()"><span>${oldDot(x.color||b.categories.find(c=>c.name===x.cat)?.color)}${persoonlijk(x.name)} · ${euro(x.amount)}<br><small>${esc(x.bank)} · ${esc(x.cat)} · ${esc(x.dayText||'Dag onbekend')}</small></span></label>`).join('')}</div>
     ${goals()}`
 }
 function editIncome(i=-1){

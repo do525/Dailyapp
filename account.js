@@ -160,7 +160,7 @@ const account=(()=>{
     if(!user)return `<h3>Gast · tijdelijke sessie</h3>
       <p>Maak een account om wat je nu hebt ingevuld te bewaren. Als je afsluit, vervallen je wijzigingen.</p>
       <div class="buttons section"><button class="primary" onclick="account.show('create')">Account maken</button><button onclick="account.logout()">Terug naar inloggen</button></div>`
-    return `<div class="row"><div><small>Lokaal account</small><h3>${esc(user.name)}</h3></div><button onclick="account.logout()">Uitloggen</button></div>
+    return `<div class="row"><div><small>Lokaal account</small><h3>${persoonlijk(user.name)}</h3></div><button onclick="account.logout()">Uitloggen</button></div>
       <p class="notice">Je gegevens staan alleen in deze browser. Download regelmatig een versleutelde back-up, zeker voordat je browsergegevens wist of van apparaat wisselt. Bewaar ook je wachtwoord.</p>
       <div class="buttons"><button class="primary" onclick="account.download()">Back-up downloaden</button></div>
       <label>Back-up terugzetten<input type="file" accept=".json" id="restore"></label>

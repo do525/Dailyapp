@@ -2,11 +2,11 @@
 const sportsList=['Zwemmen','Voetbal','Hardlopen','Tennis','Wandelen','Fietsen','Padel','Hockey','Basketbal','Volleybal','Badminton','Mountainbiken','Wielrennen','Schaatsen','Roeien','Krachttraining','Fitness','Yoga','Pilates','Dansen','Boksen','Klimmen','Handbal','Squash']
 const sportAliassen={voetballen:'Voetbal',tennissen:'Tennis',rennen:'Hardlopen',joggen:'Hardlopen',hardloppen:'Hardlopen',running:'Hardlopen',zwemsport:'Zwemmen'}
 const metScore=['Voetbal','Tennis','Padel','Hockey','Basketbal','Volleybal','Badminton','Handbal','Squash']
-const kmText=km=>km.toLocaleString('nl-NL',{maximumFractionDigits:4})+' km'
+const kmText=km=>km.toLocaleString(taal.locale,{maximumFractionDigits:4})+' km'
 let sportFilter=''
 function sportNaam(s=''){
   const key=plainSearch(s)
-  return sportsList.find(name=>plainSearch(name)===key)||(Object.hasOwn(sportAliassen,key)?sportAliassen[key]:s.trim())
+  return sportsList.find(name=>plainSearch(name)===key||plainSearch(taal.tekst(name))===key)||(Object.hasOwn(sportAliassen,key)?sportAliassen[key]:s.trim())
 }
 function soortVan(x){
   const kind=sportNaam(x.kind)
@@ -14,14 +14,14 @@ function soortVan(x){
 }
 function sportCijfers(x){
   const list=[]
-  if(x.laps)list.push(x.laps+' × '+x.pool.toLocaleString('nl-NL')+' m')
+  if(x.laps)list.push(x.laps+' × '+x.pool.toLocaleString(taal.locale)+' m')
   if(x.km){
     const type=soortVan(x)
-    list.push(type==='Zwemmen'?(x.km*1000).toLocaleString('nl-NL')+' m':kmText(x.km))
+    list.push(type==='Zwemmen'?(x.km*1000).toLocaleString(taal.locale)+' m':kmText(x.km))
     if(x.min>0){
       if(type==='Hardlopen')list.push(clockText(Math.round(x.min*60/x.km))+' min/km')
       if(type==='Zwemmen')list.push(clockText(Math.round(x.min*6/x.km))+' min/100 m')
-      if(['Fietsen','Wielrennen','Mountainbiken'].includes(type))list.push((x.km*60/x.min).toLocaleString('nl-NL',{maximumFractionDigits:1})+' km/u')
+      if(['Fietsen','Wielrennen','Mountainbiken'].includes(type))list.push((x.km*60/x.min).toLocaleString(taal.locale,{maximumFractionDigits:1})+' km/u')
     }
   }
   if(x.score)list.push('Uitslag '+x.score)
@@ -57,9 +57,9 @@ function logSport(i=-1,move=null,work=null,choice=null){
   const activity=x.kind||''
   const series=structuredClone(x.series||work?.series||(move!==null?[{id:move,sets:[]}]:[]))
   form(choice===null?'Training loggen':activity+' bijhouden',
-    field('Soort sport','kind',activity,'text','list="sportsList" maxlength="70" placeholder="Kies een sport of typ zelf"')+
-    `<datalist id="sportsList">${sportsList.map(s=>`<option value="${s}"></option>`).join('')}</datalist>`+
-    field('Activiteit','name',x.name,'text','maxlength="95" placeholder="Bijvoorbeeld avondtraining"')+
+    field('Soort sport','kind',taal.tekst(activity),'text','list="sportsList" maxlength="70" placeholder="Kies een sport of typ zelf"')+
+    `<datalist id="sportsList">${sportsList.map(s=>`<option value="${esc(taal.tekst(s))}"></option>`).join('')}</datalist>`+
+    field('Activiteit','name',taal.tekst(x.name),'text','maxlength="95" placeholder="Bijvoorbeeld avondtraining"')+
     select('Trainingslocatie (optioneel)','place',[['','Geen locatie'],'Thuis','Sportschool'],x.place||'')+
     '<div class="sportFields">'+numberField('Minuten','min',x.min)+dateField(x.date||(page===4?day:today()))+'</div>'+
     `<div id="swimFields" hidden><div class="sportFields">
@@ -76,6 +76,8 @@ function logSport(i=-1,move=null,work=null,choice=null){
       if(!saved.every(r=>geldigeSerie(r)))return alert('Controleer de sets en gewichten.')
       if(saved.length)y.series=saved
       if(move!==null&&saved.length&&y.details===moves[move].reps)y.details=''
+      if(y.name===taal.tekst(x.name)&&x.name)y.name=x.name
+      if(y.kind===taal.tekst(activity))y.kind=activity
       y.name=y.name.trim()||sportNaam(y.kind)
       if(!y.name)return alert('Kies een sport of vul een activiteit in.')
       y.kind=sportNaam(y.kind)||(sportsList.includes(sportNaam(y.name))?sportNaam(y.name):'Overig')

@@ -63,7 +63,7 @@ function stelGymIn(){
       save(data.eigenGym?'Mijn gym ingesteld':'Alle apparaten zichtbaar')
     })
   const inputs=[...document.querySelectorAll('.gymKeuzes input')]
-  const names=gymStations.map(s=>plainSearch(s+' '+gymVolgorde.map(i=>moves[i]).filter(m=>m.station===s).map(m=>[m.name,m.material,zoekSpieren(m)].join(' ')).join(' ')))
+  const names=gymStations.map(s=>taal.zoek([s,...gymVolgorde.map(i=>moves[i]).filter(m=>m.station===s).flatMap(m=>[m.name,m.material,m.spieren,zoekSpieren(m)])]))
   const refresh=()=>{
     inputs.forEach((c,i)=>c.parentElement.hidden=!names[i].includes(plainSearch($('#zoekGym').value)))
     $('#gymTeller').textContent=inputs.filter(c=>c.checked).length+' gekozen'
@@ -79,7 +79,7 @@ function filterSchemas(){
   for(const el of document.querySelectorAll('#schemaLijst [data-routine]')){
     const i=+el.dataset.routine,x=lijst[i]
     el.hidden=!x.ids.every(beschikbaar)||(opt==='eigen'&&i<presets.length)||(opt==='kort'&&x.ids.length>3)||(opt==='lang'&&x.ids.length<=3)||
-      !plainSearch([x.name,trainingGear(x),...x.ids.map(id=>[moves[id].name,moves[id].group,zoekSpieren(moves[id])].join(' '))].join(' ')).includes(q)
+      !taal.zoek([x.name,trainingGear(x),...x.ids.flatMap(id=>[moves[id].name,moves[id].group,moves[id].spieren,zoekSpieren(moves[id])])]).includes(q)
     if(!el.hidden)n++
   }
   $('#schemaAantal').textContent=n?n+(n===1?' schema':' schema’s'):'Geen passend schema. Wijzig je filters of maak een eigen schema.'

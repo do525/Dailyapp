@@ -20,7 +20,7 @@ function overviewBudget(){
     <details class="panel"><summary>Potjes · ${euro(spent)} uitgegeven van ${euro(reserved)}</summary>
       ${b.pots.map(x=>{
         const used=sum(b.spentItems.filter(y=>y.potId===x.id).map(y=>asCents(y.amount)))
-        return `<div class="line"><div>${oldDot(x.color)}${esc(x.name)}</div><span>${euro(used)} van ${euro(asCents(x.budget))}</span></div>`
+        return `<div class="line"><div>${oldDot(x.color)}${persoonlijk(x.name)}</div><span>${euro(used)} van ${euro(asCents(x.budget))}</span></div>`
       }).join('')}
       <small>Deze uitgaven vallen binnen de potjes en worden niet nog eens van je begroting afgetrokken.</small>
     </details>
@@ -43,7 +43,7 @@ function trends(){
   const months=Array.from({length:6},(_,i)=>{
     const date=asDate(month+'-01');date.setMonth(date.getMonth()+i-5)
     const m=iso(date).slice(0,7),rows=monthRows(m)
-    return {m,label:date.toLocaleDateString('nl-NL',{month:'short',year:'2-digit'}),income:totalMoney(rows,'Inkomen'),cost:totalMoney(rows,'Uitgave')}
+    return {m,label:date.toLocaleDateString(taal.locale,{month:'short',year:'2-digit'}),income:totalMoney(rows,'Inkomen'),cost:totalMoney(rows,'Uitgave')}
   })
   const max=Math.max(1,...months.flatMap(x=>[x.income,x.cost]))
   if(!months.some(x=>x.income||x.cost))return ''
@@ -54,7 +54,7 @@ function trends(){
       <small>${euro(x.income)}<br>${euro(x.cost)}</small></button>`).join('')}</div>`
 }
 function records(q){
-  return monthRows(month).filter(x=>[x.name,x.cat,x.kind].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="line"><div><b>${esc(x.name)}</b><br><small>${fmt(x.date)} · ${esc(x.kind==='Inkomen'?'Inkomen':x.cat||'Overig')}</small></div>
+  return monthRows(month).filter(x=>taal.zoek([x.name,x.cat,x.kind]).includes(plainSearch(q))).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="line"><div><b>${persoonlijk(x.name)}</b><br><small>${fmt(x.date)} · ${esc(x.kind==='Inkomen'?'Inkomen':x.cat||'Overig')}</small></div>
     <b class="${x.kind==='Inkomen'?'green':'danger'}">${x.kind==='Inkomen'?'+':'−'} ${euro(x.amount)}</b>${pencil('editMoney('+data.money.indexOf(x)+')')}</div>`).join('')||empty('Geen transacties gevonden voor deze maand.')
 }
 function editMoney(i=-1,groceries=false){
@@ -90,7 +90,7 @@ function fixedCosts(m){
   return `<div class="row section"><p>${euro(sum(data.fixed.map(x=>x.amount)))} gepland per maand</p>${add('Vaste last','editFixed()')}</div>
     <div class="panel">${data.fixed.map((x,i)=>{
       const booked=m.some(y=>y.fixedId===x.id)
-      return `<div class="line"><div><b>${esc(x.name)}</b><br><small>${esc(x.budgetId!=null?[x.bank,x.dayText||'Dag onbekend',x.paid?'Afgevinkt':'Open'].join(' · '):'Dag '+x.day)} · ${esc(x.cat)}</small></div><b>${euro(x.amount)}</b>${booked?'<small>Geboekt</small>':`<button class="primary" onclick="book(${i})">Boek</button>`}${pencil('editFixed('+i+')')}</div>`
+      return `<div class="line"><div><b>${persoonlijk(x.name)}</b><br><small>${esc(x.budgetId!=null?[x.bank,x.dayText||'Dag onbekend',x.paid?'Afgevinkt':'Open'].join(' · '):'Dag '+x.day)} · ${esc(x.cat)}</small></div><b>${euro(x.amount)}</b>${booked?'<small>Geboekt</small>':`<button class="primary" onclick="book(${i})">Boek</button>`}${pencil('editFixed('+i+')')}</div>`
     }).join('')||empty('Voeg bijvoorbeeld je huur of een abonnement toe.')}</div>
     <p class="notice">Boek een vaste last per maand zodra je wilt dat die meetelt. Aanpassingen aan een vaste last veranderen eerder geboekte transacties niet.</p>`
 }
@@ -113,7 +113,7 @@ function book(i){
 }
 function goals(){
   return `<div class="row section"><h2>Spaardoelen</h2>${add('Spaardoel','goal()')}</div><p>Houd hier je spaarstand bij, los van je inkomsten en uitgaven.</p>
-    <div class="grid two">${data.goals.map((x,i)=>`<div class="panel"><div class="row"><h3>${x.color?oldDot(x.color):''}${esc(x.name)}</h3>${pencil('goal('+i+')')}</div><strong>${euro(x.saved)}</strong>${progress(x.saved,x.target)}<small>${x.saved>=x.target?'Doel behaald!':'Nog '+euro(x.target-x.saved)} · Doel ${euro(x.target)}</small></div>`).join('')||empty('Waar wil je voor sparen?')}</div>`
+    <div class="grid two">${data.goals.map((x,i)=>`<div class="panel"><div class="row"><h3>${x.color?oldDot(x.color):''}${persoonlijk(x.name)}</h3>${pencil('goal('+i+')')}</div><strong>${euro(x.saved)}</strong>${progress(x.saved,x.target)}<small>${x.saved>=x.target?'Doel behaald!':'Nog '+euro(x.target-x.saved)} · Doel ${euro(x.target)}</small></div>`).join('')||empty('Waar wil je voor sparen?')}</div>`
 }
 function goal(i=-1){
   const x=data.goals[i]||{}

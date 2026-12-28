@@ -19,13 +19,14 @@ const icons={
 }
 const icon=(i,fill=false)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[i]}"/></svg>`
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const persoonlijk=s=>`<span translate="no">${esc(s)}</span>`
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 const today=()=>iso(new Date()), asDate=d=>new Date(d+'T12:00')
 const offset=(d,n)=>{let a=asDate(d);a.setDate(a.getDate()+n);return iso(a)}
-const fmt=(d,long=false)=>asDate(d).toLocaleDateString('nl-NL',long?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'short'})
+const fmt=(d,long=false)=>asDate(d).toLocaleDateString(taal.locale,long?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'short'})
 const week=d=>Array.from({length:7},(_,i)=>offset(d,i-(asDate(d).getDay()+6)%7))
 const shortDays=['Ma','Di','Wo','Do','Vr','Za','Zo']
-const euro=n=>(n/100).toLocaleString('nl-NL',{style:'currency',currency:'EUR'}),sum=arr=>arr.reduce((a,b)=>a+b,0)
+const euro=n=>(n/100).toLocaleString(taal.locale,{style:'currency',currency:'EUR'}),sum=arr=>arr.reduce((a,b)=>a+b,0)
 const uid=()=>crypto.randomUUID(),dateOK=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&iso(asDate(d))===d
 let page=0,tab=0,day=today(),menuDay=today(),month=day.slice(0,7),data,toastId
 let filter='Alles',query='',favs=false,fast=false
@@ -131,7 +132,7 @@ function go(i,t=0,d){
 }
 function render(){
   if(!data)return
-  document.body.dataset.page=page;document.title=names[page]+' · Dagritme'
+  document.body.dataset.page=page;document.title=taal.tekst(names[page])+' · Dagritme'
   const nav=$('nav'),main=$('main')
   // Eén navigatiebalk, ook wanneer hij onder de klok staat.
   nav.className=page===0?'dock':''
@@ -180,7 +181,7 @@ function browse(){
     if(sport&&equipmentFilter&&equipment(i)!==equipmentFilter)return ''
     if(sport&&!beschikbaar(i))return ''
     const tags=sport?[equipment(i),x.spieren||'',x.station||'',x.alias||'']:foodTags(x)
-    if((!sport&&blocked(x))||(filter!=='Alles'&&g!==filter&&!tags.includes(filter))||(favs&&!star)||(fast&&x.min>20)||!plainSearch([x.name,x.items,g,...tags].join(' ')).includes(plainSearch(query)))return ''
+    if((!sport&&blocked(x))||(filter!=='Alles'&&g!==filter&&!tags.includes(filter))||(favs&&!star)||(fast&&x.min>20)||(query&&!taal.zoek([x.name,x.items,g,...tags]).includes(plainSearch(query))))return ''
     n++
     return `<article class="card"><button class="openCard" onclick="${sport?'exercise':'readRecipe'}(${i})">
       ${sport?pose(i):foodPic(x)}
@@ -200,7 +201,7 @@ function library(sport){
   return `<div class="search"><div>${icon('search')}<input type="search" placeholder="${sport?'Zoek op oefening of spiergroep':'Zoek op gerecht of ingrediënt'}" value="${esc(query)}" oninput="query=this.value;browse()"></div>
   <button class="${favs?'active':''}" onclick="favs=!favs;render()">${icon('heart',favs)} Favorieten</button>
   ${sport?`<select aria-label="Materiaal" id="equipmentFilter" onchange="equipmentFilter=this.value;browse()"><option value="">${sportLocatie==='Sportschool'?'Alle apparaten':'Alle materialen'}</option>${gearList.map(m=>`<option ${m===equipmentFilter?'selected':''}>${m}</option>`).join('')}</select>`:`<button class="${fast?'active':''}" onclick="fast=!fast;render()">${icon('clock')} Tot 20 min</button>`}</div>
-  <div class="row filters"><div class="buttons">${['Alles',...groups].map(g=>`<button class="${filter===g?'active':''}" onclick="filter=this.textContent;render()">${g}</button>`).join('')}</div><small id="count"></small></div>
+  <div class="row filters"><div class="buttons">${['Alles',...groups].map(g=>`<button class="${filter===g?'active':''}" data-filter="${esc(g)}" onclick="filter=this.dataset.filter;render()">${esc(g)}</button>`).join('')}</div><small id="count"></small></div>
   <div id="results" class="grid"></div>`
 }
 function timer(name,secs){
@@ -227,7 +228,7 @@ function tick(){
   if($('#elapsed'))updateSession()
 }
 function settings(){
-  modal('Instellingen',`${account.panel()}
+  modal('Instellingen',`${taal.kiezer()}<hr>${account.panel()}
   <hr><div class="row"><div><h3>Voeding</h3><small>${allergySummary()}</small></div>
   <button onclick="editAllergies()">${icon('Koken')} Allergieën</button></div>
   <hr><h3>Voorkeuren</h3><form id="prefs">${numberField('Standaard aantal personen','people',data.people,1,20)}${numberField('Eigen sportdoel per week (minuten)','minutes',data.minutes,1,10080)}<button class="primary">Opslaan</button></form>

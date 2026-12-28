@@ -60,9 +60,17 @@ function ingredient(line,n){
   return {name:found[2],qty:amount}
 }
 const ingredients=(x,n)=>x.items.split('\n').filter(a=>a.trim()).map(a=>ingredient(a,n))
-const itemLabel=x=>(x.qty!=null?Number(x.qty).toLocaleString('nl-NL',{maximumFractionDigits:3})+' ':'')+x.name
+const itemLabel=x=>(x.qty!=null?Number(x.qty).toLocaleString(taal.locale,{maximumFractionDigits:3})+' ':'')+x.name
 function ingredientList(i,n){
   return ingredients(data.recipes[i],n).map(x=>`<label class="check"><input type="checkbox"><span>${esc(itemLabel(x))}</span></label>`).join('')
+}
+function origineleBereiding(x,n){
+  return taal.origineel(x.name,[ingredients(x,n).map(itemLabel).join('\n'),...cookSteps(x)])
+}
+function pasPortiesAan(i,n){
+  $('#ingredients').innerHTML=ingredientList(i,n)
+  const origineel=$('#body .originalText')
+  if(origineel)origineel.outerHTML=origineleBereiding(data.recipes[i],n)
 }
 function readRecipe(i,n=data.people,d=today(),slot){
   const x=data.recipes[i]
@@ -72,7 +80,7 @@ function readRecipe(i,n=data.people,d=today(),slot){
     <button onclick="cookTimer()">${icon('clock')} Kooktimer</button></div>
     <div class="buttons"><button class="primary" onclick="plan('${d}',${i},undefined,+$('#portion').value)">${icon('Mijn dag')} Inplannen</button>
     <button onclick="addFood(${i},+$('#portion').value)">${icon('basket')} Naar lijst</button>${pencil('editRecipe('+i+')')}</div>
-    ${energieRecept(i,d,slot)}${allergyNotice()}${safePrep(x)}<div class="row"><h3>Ingrediënten</h3><select aria-label="Porties" id="portion" onchange="$('#ingredients').innerHTML=ingredientList(${i},+this.value)">${Array.from({length:20},(_,k)=>`<option value="${k+1}" ${k+1===n?'selected':''}>${k+1} ${k?'personen':'persoon'}</option>`).join('')}</select></div>
+    ${origineleBereiding(x,n)}${energieRecept(i,d,slot)}${allergyNotice()}${safePrep(x)}<div class="row"><h3>Ingrediënten</h3><select aria-label="Porties" id="portion" onchange="pasPortiesAan(${i},+this.value)">${Array.from({length:20},(_,k)=>`<option value="${k+1}" ${k+1===n?'selected':''}>${k+1} ${k?'personen':'persoon'}</option>`).join('')}</select></div>
     <div id="ingredients">${ingredientList(i,n)}</div>
     <div class="row section"><h3>Bereiding</h3><button onclick="cookMode(${i},+$('#portion').value,'${d}',0)">Stap voor stap ${icon('arrow')}</button></div>${steps.map((s,k)=>`<label class="check step"><input type="checkbox"><span><b>${k+1}.</b> ${esc(s)}</span></label>`).join('')}`)
   tick()
@@ -82,7 +90,7 @@ function cookMode(i,n,d,k){
   const x=data.recipes[i],steps=cookSteps(x),args=`${i},${n},'${d}'`
   modal(x.name,`<div class="row"><b>Stap ${k+1} van ${steps.length}</b><button onclick="cookTimer()">${icon('clock')} Kooktimer</button></div>
     ${progress(k+1,steps.length)}
-    <p class="cookStep">${esc(steps[k])}</p>
+    <p class="cookStep">${esc(steps[k])}</p>${taal.origineel(x.name,[steps[k]])}
     <div class="row section">${pencil(k?`cookMode(${args},${k-1})`:`readRecipe(${args})`,k?'Vorige':'Recept')}
       <button class="primary" onclick="${k===steps.length-1?'closeBox()':`cookMode(${args},${k+1})`}">${k===steps.length-1?'Klaar':'Volgende'} ${icon('arrow')}</button></div>
     <details><summary>Ingrediënten · ${n} pers.</summary>${ingredientList(i,n)}</details>${safePrep(x)}${allergyNotice()}`)
@@ -109,7 +117,7 @@ function plan(d,id,slot,n=data.people){
   const fields=$('#form').elements
   function filterOptions(){
     const term=plainSearch(fields.zoek.value),chosen=fields.id.value
-    const list=choices.filter(([i])=>plainSearch(data.recipes[i].name+' '+data.recipes[i].items).includes(term))
+    const list=choices.filter(([i])=>taal.zoek([data.recipes[i].name,data.recipes[i].items]).includes(term))
     const score=i=>Number(groupOf(data.recipes[i])===slots[+fields.slot.value])*2+Number(data.stars.includes('3-'+i))
     list.sort(([a],[b])=>score(b)-score(a)||data.recipes[a].name.localeCompare(data.recipes[b].name,'nl'))
     const selectEl=fields.id

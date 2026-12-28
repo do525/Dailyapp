@@ -62,7 +62,7 @@ function schemaOverzicht(){
 }
 function exercise(i){
   const x=moves[i],last=data.sport.filter(y=>y.name===x.name).sort((a,b)=>b.date.localeCompare(a.date))[0]
-  modal(x.name,`${i>=eigenStart?pencil('eigenOefening('+i+')','Toestel aanpassen'):''}${pose(i)}${moveInfo(i)}<h3 class="section">${x.group} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>
+  modal(x.name,`${i>=eigenStart?pencil('eigenOefening('+i+')','Toestel aanpassen'):''}${pose(i)}${moveInfo(i)}<h3 class="section">${x.group} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>${taal.origineel(x.name,[x.setup,x.steps])}
   ${vorigeSets(i)||(last?`<p class="notice">Vorige keer · ${fmt(last.date)} · ${last.min} min ${esc(last.details)}</p>`:'')}
   <div class="buttons section"><button class="primary" onclick="logSport(-1,${i})">Training loggen</button><button onclick="startTraining({name:moves[${i}].name,ids:[${i}]})">Start training</button><button onclick="schedule(-1,${i})">Inplannen</button><button onclick="timer('Rust',45)">${icon('clock')} 45 sec rust</button></div>${alternatieven(i,false)}`)
 }
@@ -116,7 +116,7 @@ function elapsed(){return session.elapsed+(session.at?Date.now()-session.at:0)}
 function showSession(){
   const {name,ids,k,at}=session,x=moves[ids[k]]
   modal(name,`<div class="row"><b>Oefening ${k+1} van ${ids.length}</b><button onclick="pauseTraining()"><span id="elapsed"></span> ${at?'Pauze':'Hervat'}</button></div>
-    ${progress(k+1,ids.length)}${pose(ids[k])}${moveInfo(ids[k])}<h3 class="section">${esc(x.name)} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>
+    ${progress(k+1,ids.length)}${pose(ids[k])}${moveInfo(ids[k])}<h3 class="section">${esc(x.name)} · ${esc(x.reps)}</h3><p>${esc(x.steps)}</p>${taal.origineel(x.name,[x.setup,x.steps])}
     ${vorigeSets(ids[k])}${alternatieven(ids[k],true)}${setVelden(session.series[k],k)}
     <label>Uitgevoerd<input id="actual" maxlength="70" value="${esc(session.log[k]??x.reps)}" oninput="session.log[session.k]=this.value"></label>
     <div class="buttons restRow"><button onclick="session.rest=session.rest?0:elapsed()+session.restSeconds*1000;updateSession()" id="rest"></button>
