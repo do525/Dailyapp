@@ -18,7 +18,7 @@ function exportWeek(){
       if(!content)return alert('Geen activiteiten voor deze keuze.')
       const a=document.createElement('a')
       a.href=URL.createObjectURL(new Blob([content],{type:'text/calendar;charset=utf-8'}))
-      a.download='Dagritme-week-'+w[0]+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);closeBox()
+      a.download='LifeVizo-week-'+w[0]+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);closeBox()
     },null,'Download week')
 }
 function calendarText(w,opts){
@@ -28,7 +28,7 @@ function calendarText(w,opts){
   const compact=d=>d.replaceAll('-','')
   function event(d,time,name){
     const timed=/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
-    events.push('BEGIN:VEVENT','UID:'+uid()+'@dagritme.local','DTSTAMP:'+timestamp,
+    events.push('BEGIN:VEVENT','UID:'+uid()+'@lifevizo.local','DTSTAMP:'+timestamp,
       timed?'DTSTART:'+compact(d)+'T'+time.replace(':','')+'00':'DTSTART;VALUE=DATE:'+compact(d),
       timed?'DURATION:PT30M':'DURATION:P1D','SUMMARY:'+encode(name))
     if(timed&&opts.alarm)events.push('BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:'+encode(name),'END:VALARM')
@@ -52,5 +52,5 @@ function calendarText(w,opts){
     }
     return out
   }
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dagritme//NL',...events,'END:VCALENDAR',''].map(fold).join('\r\n')
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Studio Thuddo//LifeVizo//NL',...events,'END:VCALENDAR',''].map(fold).join('\r\n')
 }

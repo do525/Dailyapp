@@ -137,7 +137,7 @@ function go(i,t=0,d){
 }
 function render(){
   if(!data)return
-  document.body.dataset.page=page;document.title=taal.tekst(names[page])+' · Dagritme'
+  document.body.dataset.page=page;document.title=document.querySelector('meta[name=application-name]').content+' · '+taal.tekst(names[page])
   const nav=$('nav'),main=$('main')
   // Eén navigatiebalk, ook wanneer hij onder de klok staat.
   nav.className=page===0?'dock':''
@@ -237,7 +237,7 @@ function settings(){
   <hr><div class="row"><div><h3>Voeding</h3><small>${allergySummary()}</small></div>
   <button onclick="editAllergies()">${icon('Koken')} Allergieën</button></div>
   <hr><h3>Voorkeuren</h3><form id="prefs">${numberField('Standaard aantal personen','people',data.people,1,20)}${numberField('Eigen sportdoel per week (minuten)','minutes',data.minutes,1,10080)}<button class="primary">Opslaan</button></form>
-  <hr><small>Timers geven een melding in de geopende app. Dagritme verstuurt geen meldingen op de achtergrond.</small>`)
+  <hr><small>Timers geven een melding in de geopende app. LifeVizo verstuurt geen meldingen op de achtergrond.</small>`)
   $('#prefs').onsubmit=e=>{e.preventDefault();data.people=+e.target.elements.people.value;data.minutes=+e.target.elements.minutes.value;save()}
   if($('#restore'))$('#restore').onchange=account.restore
 }

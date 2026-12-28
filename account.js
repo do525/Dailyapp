@@ -27,7 +27,6 @@ const account=(()=>{
     else{
       $('main').innerHTML=`<div class="entry">
         <section class="intro">
-          <div class="overline">Jouw Dagritme</div>
           <h1>Alles voor je dag<br>op één plek.</h1>
           <div class="dock">${dockItems(false)}</div>
         </section>
@@ -72,7 +71,7 @@ const account=(()=>{
           if(recover){
             let record
             try{record=JSON.parse(await $('#accountFile').files[0].text())}
-            catch{fout('Kies een geldige versleutelde Dagritme-back-up.')}
+            catch{fout('Kies een geldige versleutelde LifeVizo-back-up.')}
             value=(await opslag.load(record,password,true)).value
           }
           result=await opslag.create(name,password,value)
@@ -164,7 +163,7 @@ const account=(()=>{
       <p class="notice">Je gegevens staan alleen in deze browser. Download regelmatig een versleutelde back-up, zeker voordat je browsergegevens wist of van apparaat wisselt. Bewaar ook je wachtwoord.</p>
       <div class="buttons"><button class="primary" onclick="account.download()">Back-up downloaden</button></div>
       <label>Back-up terugzetten<input type="file" accept=".json" id="restore"></label>
-      <small>Hier kun je ook een oude Dagritme-back-up zonder wachtwoord terugzetten.</small>`
+      <small>Hier kun je ook een oude LifeVizo-back-up zonder wachtwoord terugzetten.</small>`
   }
   async function download(){
     if(!user)return
@@ -172,7 +171,7 @@ const account=(()=>{
       const record=await opslag.encrypt(user,JSON.stringify(data))
       const a=document.createElement('a')
       a.href=URL.createObjectURL(new Blob([JSON.stringify(record)],{type:'application/json'}))
-      a.download='Dagritme-beveiligd-'+today()+'.json'
+      a.download='LifeVizo-beveiligd-'+today()+'.json'
       a.click()
       setTimeout(()=>URL.revokeObjectURL(a.href),5000)
     }catch{alert('De back-up kon niet worden gemaakt. Houd de app open en probeer opnieuw.')}

@@ -61,6 +61,10 @@ button.line:hover{background:var(--button)}
 .buttons,.filters,.section,.heading,.search{flex-wrap:wrap}
 .end{justify-content:end}
 .brand,.brand:hover{font-size:23px;font-weight:750;letter-spacing:-.05em;gap:10px;background:none;color:var(--ink);padding-left:0}
+.brand>span{display:block;line-height:1.04;text-align:left;white-space:nowrap;letter-spacing:-.045em}
+.brand small{display:block;margin-top:3px;color:#d4cff3;font-size:11px;font-weight:500;line-height:1.2;letter-spacing:.015em}
+.brand img{flex:none}
+@media(max-width:375px){header .brand{gap:7px}header .brand small{font-size:10px}}
 nav{gap:4px}
 nav button:not(.active),#backup{background:none}
 nav button:hover:not(.active),#backup:hover{background:var(--button)}

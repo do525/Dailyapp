@@ -164,7 +164,7 @@ const logboek=(()=>{
     }
     const cel=s=>'"'+String(s??'').replace(/^\s*[=+@-]/,m=>"'"+m).replaceAll('"','""')+'"'
     const a=document.createElement('a')
-    a.download='Dagritme-'+dagen[0]+'-'+d+'.csv'
+    a.download='LifeVizo-'+dagen[0]+'-'+d+'.csv'
     a.href=URL.createObjectURL(new Blob(['\ufeff'+regels.map(r=>r.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }

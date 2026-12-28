@@ -97,7 +97,7 @@ const foto=(()=>{
       const geschaald=!button.dataset.bron&&(!eigen||groot<3840)
       status.textContent=beeld.naturalWidth+' × '+beeld.naturalHeight+(geschaald?' · '+t[5]:'')
       link.href=beeld.src
-      link.download=eigen?'Dagritme-4K.jpg':src.split('/').pop().replace(/(-4k)?\.webp$/,'-4k.webp')
+      link.download=eigen?'LifeVizo-4K.jpg':src.split('/').pop().replace(/(-4k)?\.webp$/,'-4k.webp')
       // Lokale file:-URL's negeren in sommige browsers het downloadattribuut.
       // Houd de lopende training of gastsessie dan open in het huidige tabblad.
       if(link.protocol==='file:'){

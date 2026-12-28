@@ -1,4 +1,4 @@
-Dagritme · Woorden en taalnamen
+LifeVizo by Studio Thuddo · Woorden en taalnamen
 
 De lessen bevatten eigen voorbeelden, kalendernamen uit Intl (Unicode CLDR)
 en een selectie uit onderstaande bronnen. De variëteit in een bron kan

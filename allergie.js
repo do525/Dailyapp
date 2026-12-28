@@ -89,7 +89,7 @@ function editAllergies(){
   const a=data.allergies
   modal('Allergieën',`<form id="allergyForm">
     <div class="allergyFields">
-    <p>Kies wat je wilt vermijden. Dagritme verbergt recepten die mogelijk deze ingrediënten bevatten en markeert bestaande boodschappen.</p>
+    <p>Kies wat je wilt vermijden. LifeVizo verbergt recepten die mogelijk deze ingrediënten bevatten en markeert bestaande boodschappen.</p>
     <label>Eigen ingrediënten<textarea name="extra" rows="2" placeholder="Bijvoorbeeld kiwi, koriander, kokos">${esc(a.extra.join(', '))}</textarea></label>
     <small>Scheid ingrediënten met een komma of een nieuwe regel. Voeg ook andere schrijfwijzen toe.</small>
     <div class="allergyGrid">${allergenen.map(([id,name,hint])=>`<label class="check">

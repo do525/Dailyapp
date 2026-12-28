@@ -138,7 +138,7 @@ function gewichtVeld(kg){
 function gewichtForm(){
   const open=data.sport.filter(x=>x.date===day&&x.activeKcal==null&&sportMet.has(soortVan(x)))
   form('Gewicht voor sportschattingen',
-    '<p>Met je gewicht en de trainingsduur schat Dagritme de actieve kcal voor bekende sporten. Je kunt altijd de waarde van je horloge invullen.</p>'+
+    '<p>Met je gewicht en de trainingsduur schat LifeVizo de actieve kcal voor bekende sporten. Je kunt altijd de waarde van je horloge invullen.</p>'+
     gewichtVeld(data.bodyKg)+
     '<small>Laat het veld leeg om je gewicht te verwijderen. Eerder opgeslagen kcal blijven staan.</small>'+
     (open.length?`<label class="check"><input type="checkbox" name="apply">Ontbrekende kcal schatten voor ${open.length} ${open.length===1?'training':'trainingen'} op ${fmt(day)}</label>`:'')+

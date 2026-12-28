@@ -20,7 +20,7 @@ const opslag=(()=>{
       const req=indexedDB.open('dagritme-accounts',1)
       req.onupgradeneeded=()=>req.result.createObjectStore(store)
       req.onerror=()=>reject(req.error)
-      req.onblocked=()=>reject(new Melding('Sluit andere tabbladen van Dagritme en probeer het opnieuw.'))
+      req.onblocked=()=>reject(new Melding('Sluit andere tabbladen van LifeVizo en probeer het opnieuw.'))
       req.onsuccess=()=>{
         database=req.result
         database.onversionchange=()=>{database.close();database=null}
@@ -81,7 +81,7 @@ const opslag=(()=>{
       const credentials=await unlock(password,record.salt)
       return {...credentials,revision:record.revision,value:parse(JSON.parse(await decrypt(credentials,record)))}
     }catch{
-      fout(backup?'Controleer het wachtwoord en kies een versleutelde Dagritme-back-up.':
+      fout(backup?'Controleer het wachtwoord en kies een versleutelde LifeVizo-back-up.':
         'Inloggen lukt niet. Controleer je gebruikersnaam, wachtwoord en of je dezelfde browser en hetzelfde webadres gebruikt.')
     }
   }

@@ -18,7 +18,7 @@ function transferBudget(v,b){
   return verify(v)
 }
 function importBudget(){
-  modal('Mijn Budget & Spaardoelen',`<p>Voeg de JSON-back-up van je oude budgetapp toe. Bestaande Dagritme-gegevens blijven behouden. Potuitgaven en inkomens zonder datum blijven apart van je geboekte transacties.</p>
+  modal('Mijn Budget & Spaardoelen',`<p>Voeg de JSON-back-up van je oude budgetapp toe. Bestaande LifeVizo-gegevens blijven behouden. Potuitgaven en inkomens zonder datum blijven apart van je geboekte transacties.</p>
     <label>Budgetback-up kiezen<input type="file" id="budgetFile" accept=".json"></label><div id="previewBudget"></div>`)
   $('#budgetFile').onchange=async e=>{
     const preview=$('#previewBudget')
